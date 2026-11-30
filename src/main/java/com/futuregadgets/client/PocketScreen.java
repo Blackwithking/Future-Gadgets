@@ -1,0 +1,151 @@
+package com.futuregadgets.client;
+
+import com.futuregadgets.gadget.GadgetType;
+import com.futuregadgets.network.ModNetwork;
+import com.futuregadgets.network.ToggleFavoritePacket;
+import com.futuregadgets.network.UseGadgetPacket;
+import com.futuregadgets.registry.ModItems;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+
+public class PocketScreen extends Screen {
+    private static final int PANEL_WIDTH = 220;
+    private static final int PANEL_HEIGHT = 160;
+    private static final int CELL_WIDTH = 48;
+    private static final int CELL_HEIGHT = 40;
+
+    private int left;
+    private int top;
+    private GadgetType hovered;
+
+    public PocketScreen() {
+        super(Component.translatable("gui.futuregadgets.pocket"));
+    }
+
+    @Override
+    protected void init() {
+        this.left = (this.width - PANEL_WIDTH) / 2;
+        this.top = (this.height - PANEL_HEIGHT) / 2;
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics);
+
+        graphics.fill(this.left, this.top, this.left + PANEL_WIDTH, this.top + PANEL_HEIGHT, 0xE0202030);
+        graphics.fill(this.left, this.top, this.left + PANEL_WIDTH, this.top + 2, 0xFF6C8CFF);
+        graphics.drawString(this.font, this.title, this.left + 10, this.top + 10, 0xFFFFFF, false);
+
+        int capacity = Math.max(1, PocketClientData.capacity());
+        int energy = PocketClientData.energy();
+        int barX = this.left + 10;
+        int barY = this.top + 28;
+        int barWidth = PANEL_WIDTH - 20;
+        graphics.fill(barX, barY, barX + barWidth, barY + 8, 0xFF101018);
+        int fillWidth = (int) (barWidth * Math.min(1.0D, energy / (double) capacity));
+        graphics.fill(barX, barY, barX + fillWidth, barY + 8, 0xFF43D17A);
+        graphics.drawString(this.font,
+                Component.translatable("gui.futuregadgets.pocket.energy", energy, capacity),
+                barX, this.top + 39, 0xFFB0B0C0, false);
+
+        this.hovered = null;
+        int gridX = this.left + 14;
+        int gridY = this.top + 56;
+        GadgetType[] types = GadgetType.values();
+        for (int i = 0; i < types.length; i++) {
+            GadgetType type = types[i];
+            int x = gridX + (i % 4) * CELL_WIDTH;
+            int y = gridY + (i / 4) * CELL_HEIGHT;
+            boolean unlocked = PocketClientData.isUnlocked(type);
+            boolean favorite = PocketClientData.isFavorite(type);
+            boolean active = PocketClientData.isActive(type);
+            boolean isHovered = mouseX >= x && mouseX < x + 40 && mouseY >= y && mouseY < y + 34;
+            if (isHovered) {
+                this.hovered = type;
+            }
+
+            graphics.fill(x, y, x + 40, y + 34, unlocked ? 0xFF34344A : 0xFF202028);
+            int border = active ? 0xFF43D17A : (isHovered ? 0xFFFFFFFF : 0xFF6C6C8C);
+            drawBorder(graphics, x, y, 40, 34, border);
+
+            if (unlocked) {
+                graphics.renderItem(new ItemStack(ModItems.itemFor(type)), x + 12, y + 9);
+            } else {
+                graphics.drawString(this.font, "?", x + 17, y + 13, 0xFF808090, false);
+            }
+
+            graphics.fill(x + 28, y + 3, x + 35, y + 10, 0xFF101018);
+            if (favorite) {
+                graphics.fill(x + 29, y + 4, x + 34, y + 9, 0xFFFFD34D);
+            }
+            if (active) {
+                graphics.drawString(this.font, "ON", x + 2, y + 2, 0xFF43D17A, false);
+            }
+        }
+
+        if (this.hovered != null) {
+            graphics.drawString(this.font,
+                    Component.translatable(this.hovered.translationKey()),
+                    this.left + 10, this.top + 116, 0xFFFFFF, false);
+            String status;
+            if (!PocketClientData.isUnlocked(this.hovered)) {
+                status = Component.translatable("gui.futuregadgets.locked").getString();
+            } else {
+                long cooldown = PocketClientData.cooldownRemaining(this.hovered);
+                status = cooldown > 0
+                        ? Component.translatable("gui.futuregadgets.cooldown", cooldown / 20.0F).getString()
+                        : Component.translatable("gui.futuregadgets.ready").getString();
+            }
+            graphics.drawString(this.font, status, this.left + 10, this.top + 128, 0xFFB0B0C0, false);
+        } else {
+            graphics.drawString(this.font,
+                    Component.translatable("gui.futuregadgets.pocket.hint"),
+                    this.left + 10, this.top + 128, 0xFF808090, false);
+        }
+
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private static void drawBorder(GuiGraphics graphics, int x, int y, int width, int height, int color) {
+        graphics.fill(x, y, x + width, y + 1, color);
+        graphics.fill(x, y + height - 1, x + width, y + height, color);
+        graphics.fill(x, y, x + 1, y + height, color);
+        graphics.fill(x + width - 1, y, x + width, y + height, color);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int index = indexAt(mouseX, mouseY);
+        if (index >= 0) {
+            GadgetType type = GadgetType.values()[index];
+            if (button == 1) {
+                ModNetwork.sendToServer(new ToggleFavoritePacket(type.id()));
+            } else if (button == 0 && PocketClientData.isUnlocked(type)) {
+                ModNetwork.sendToServer(new UseGadgetPacket(type.id()));
+                this.onClose();
+            }
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private int indexAt(double mouseX, double mouseY) {
+        int gridX = this.left + 14;
+        int gridY = this.top + 56;
+        for (int i = 0; i < GadgetType.values().length; i++) {
+            int x = gridX + (i % 4) * CELL_WIDTH;
+            int y = gridY + (i / 4) * CELL_HEIGHT;
+            if (mouseX >= x && mouseX < x + 40 && mouseY >= y && mouseY < y + 34) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

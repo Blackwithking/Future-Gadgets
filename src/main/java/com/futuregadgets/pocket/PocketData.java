@@ -1,0 +1,185 @@
+package com.futuregadgets.pocket;
+
+import com.futuregadgets.Config;
+import com.futuregadgets.gadget.GadgetType;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.ItemStack;
+
+import org.jetbrains.annotations.Nullable;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+public final class PocketData {
+    private static final String ROOT = "FutureGadgetsPocket";
+    public static final int DEFAULT_ENERGY = 5000;
+
+    private int energy;
+    private final Set<String> unlocked = new LinkedHashSet<>();
+    private final Set<String> favorites = new LinkedHashSet<>();
+    private final Map<String, Long> cooldowns = new HashMap<>();
+    @Nullable
+    private String activeHead;
+    @Nullable
+    private UUID owner;
+
+    private PocketData() {
+    }
+
+    public static PocketData get(ItemStack stack) {
+        PocketData data = new PocketData();
+        CompoundTag root = stack.getTagElement(ROOT);
+        if (root == null) {
+            data.energy = DEFAULT_ENERGY;
+            return data;
+        }
+
+        data.energy = root.getInt("Energy");
+        readStrings(root.getList("Unlocked", Tag.TAG_STRING), data.unlocked);
+        readStrings(root.getList("Favorites", Tag.TAG_STRING), data.favorites);
+
+        CompoundTag cooldownTag = root.getCompound("Cooldowns");
+        for (String key : cooldownTag.getAllKeys()) {
+            data.cooldowns.put(key, cooldownTag.getLong(key));
+        }
+
+        if (root.contains("ActiveHead")) {
+            data.activeHead = root.getString("ActiveHead");
+        }
+        if (root.contains("Owner")) {
+            data.owner = root.getUUID("Owner");
+        }
+        return data;
+    }
+
+    private static void readStrings(ListTag list, Set<String> target) {
+        for (int i = 0; i < list.size(); i++) {
+            target.add(list.getString(i));
+        }
+    }
+
+    private static ListTag writeStrings(Collection<String> values) {
+        ListTag list = new ListTag();
+        for (String value : values) {
+            list.add(StringTag.valueOf(value));
+        }
+        return list;
+    }
+
+    public void save(ItemStack stack) {
+        CompoundTag root = new CompoundTag();
+        root.putInt("Energy", this.energy);
+        root.put("Unlocked", writeStrings(this.unlocked));
+        root.put("Favorites", writeStrings(this.favorites));
+
+        CompoundTag cooldownTag = new CompoundTag();
+        for (Map.Entry<String, Long> entry : this.cooldowns.entrySet()) {
+            cooldownTag.putLong(entry.getKey(), entry.getValue());
+        }
+        root.put("Cooldowns", cooldownTag);
+
+        if (this.activeHead != null) {
+            root.putString("ActiveHead", this.activeHead);
+        }
+        if (this.owner != null) {
+            root.putUUID("Owner", this.owner);
+        }
+
+        stack.getOrCreateTag().put(ROOT, root);
+    }
+
+    public int getEnergy() {
+        return energy;
+    }
+
+    public void setEnergy(int energy) {
+        this.energy = energy;
+    }
+
+    public void addEnergy(int amount) {
+        int capacity = Math.max(1, Config.pocketCapacity);
+        this.energy = Math.max(0, Math.min(capacity, this.energy + amount));
+    }
+
+    public boolean spendEnergy(int amount) {
+        if (amount <= 0) {
+            return true;
+        }
+        if (this.energy < amount) {
+            return false;
+        }
+        this.energy -= amount;
+        return true;
+    }
+
+    public boolean isUnlocked(GadgetType type) {
+        return this.unlocked.contains(type.id());
+    }
+
+    public void unlock(GadgetType type) {
+        this.unlocked.add(type.id());
+    }
+
+    public Set<String> getUnlocked() {
+        return this.unlocked;
+    }
+
+    public boolean isFavorite(GadgetType type) {
+        return this.favorites.contains(type.id());
+    }
+
+    public void toggleFavorite(GadgetType type) {
+        if (this.favorites.contains(type.id())) {
+            this.favorites.remove(type.id());
+        } else {
+            this.favorites.add(type.id());
+        }
+    }
+
+    public Set<String> getFavorites() {
+        return this.favorites;
+    }
+
+    public long getCooldownRemaining(GadgetType type, long gameTime) {
+        return Math.max(0L, this.cooldowns.getOrDefault(type.id(), 0L) - gameTime);
+    }
+
+    public void setCooldown(GadgetType type, long readyAt) {
+        this.cooldowns.put(type.id(), readyAt);
+    }
+
+    public Map<String, Long> getCooldowns() {
+        return this.cooldowns;
+    }
+
+    public boolean isActive(GadgetType type) {
+        return type.id().equals(this.activeHead);
+    }
+
+    public void setActiveHead(GadgetType type) {
+        this.activeHead = type.id();
+    }
+
+    public void clearActiveHead() {
+        this.activeHead = null;
+    }
+
+    public String getActiveHeadId() {
+        return this.activeHead == null ? "" : this.activeHead;
+    }
+
+    @Nullable
+    public UUID getOwner() {
+        return owner;
+    }
+
+    public void setOwner(@Nullable UUID owner) {
+        this.owner = owner;
+    }
+}

@@ -1,0 +1,28 @@
+package com.futuregadgets.client;
+
+import com.futuregadgets.FutureGadgets;
+import com.futuregadgets.network.ModNetwork;
+import com.futuregadgets.network.RequestPocketPacket;
+import net.minecraft.client.Minecraft;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = FutureGadgets.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+public final class ClientEvents {
+    private ClientEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        while (ClientSetup.RADIAL_KEY.consumeClick()) {
+            if (Minecraft.getInstance().screen == null) {
+                ModNetwork.sendToServer(new RequestPocketPacket(true));
+            }
+        }
+    }
+}

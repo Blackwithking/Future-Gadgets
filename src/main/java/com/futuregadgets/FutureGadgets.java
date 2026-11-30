@@ -1,0 +1,25 @@
+package com.futuregadgets;
+
+import com.futuregadgets.network.ModNetwork;
+import com.futuregadgets.registry.ModItems;
+import com.mojang.logging.LogUtils;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.slf4j.Logger;
+
+@Mod(FutureGadgets.MOD_ID)
+public final class FutureGadgets {
+    public static final String MOD_ID = "futuregadgets";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public FutureGadgets() {
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModItems.register(modBus);
+        ModNetwork.register();
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        LOGGER.info("Future Gadgets loading");
+    }
+}

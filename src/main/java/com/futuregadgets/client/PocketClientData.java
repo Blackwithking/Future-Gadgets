@@ -1,0 +1,64 @@
+package com.futuregadgets.client;
+
+import com.futuregadgets.gadget.GadgetType;
+import com.futuregadgets.network.SyncPocketPacket;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+@OnlyIn(Dist.CLIENT)
+public final class PocketClientData {
+    private static int energy;
+    private static int capacity = 10000;
+    private static final Set<String> UNLOCKED = new HashSet<>();
+    private static final Set<String> FAVORITES = new HashSet<>();
+    private static final Map<String, Long> COOLDOWNS = new HashMap<>();
+    private static String activeHead = "";
+
+    private PocketClientData() {
+    }
+
+    public static void update(SyncPocketPacket packet) {
+        energy = packet.energy();
+        capacity = Math.max(1, packet.capacity());
+        UNLOCKED.clear();
+        UNLOCKED.addAll(packet.unlocked());
+        FAVORITES.clear();
+        FAVORITES.addAll(packet.favorites());
+        COOLDOWNS.clear();
+        COOLDOWNS.putAll(packet.cooldowns());
+        activeHead = packet.activeHead();
+    }
+
+    public static int energy() {
+        return energy;
+    }
+
+    public static int capacity() {
+        return capacity;
+    }
+
+    public static boolean isUnlocked(GadgetType type) {
+        return UNLOCKED.contains(type.id());
+    }
+
+    public static boolean isFavorite(GadgetType type) {
+        return FAVORITES.contains(type.id());
+    }
+
+    public static boolean isActive(GadgetType type) {
+        return type.id().equals(activeHead);
+    }
+
+    public static long cooldownRemaining(GadgetType type) {
+        Level level = Minecraft.getInstance().level;
+        long now = level == null ? 0L : level.getGameTime();
+        return Math.max(0L, COOLDOWNS.getOrDefault(type.id(), 0L) - now);
+    }
+}
