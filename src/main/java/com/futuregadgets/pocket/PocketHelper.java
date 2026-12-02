@@ -92,13 +92,14 @@ public final class PocketHelper {
             feedback(player, "message.futuregadgets.not_owner", false);
             return false;
         }
-        if (!data.isUnlocked(type)) {
+        boolean creative = player.isCreative() || player.isSpectator();
+        if (!creative && !data.isUnlocked(type)) {
             feedback(player, "message.futuregadgets.locked", false);
             return false;
         }
 
         long now = player.serverLevel().getGameTime();
-        if (data.getCooldownRemaining(type, now) > 0) {
+        if (!creative && data.getCooldownRemaining(type, now) > 0) {
             feedback(player, "message.futuregadgets.cooldown", false);
             return false;
         }

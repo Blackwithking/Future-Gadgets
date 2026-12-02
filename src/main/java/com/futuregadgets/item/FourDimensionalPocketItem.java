@@ -45,10 +45,12 @@ public class FourDimensionalPocketItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         PocketData data = PocketData.get(stack);
+        tooltip.add(Component.translatable("tooltip.futuregadgets.pocket.usage1").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.futuregadgets.pocket.usage2").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.futuregadgets.pocket.usage3").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.futuregadgets.pocket.energy", data.getEnergy(), Config.pocketCapacity)
                 .withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("tooltip.futuregadgets.pocket.unlocked",
                 data.getUnlocked().size(), GadgetType.values().length).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.futuregadgets.pocket.hint").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

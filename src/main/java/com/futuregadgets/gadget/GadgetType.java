@@ -2,7 +2,7 @@ package com.futuregadgets.gadget;
 
 import com.futuregadgets.FutureGadgets;
 
-import javax.annotation.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 public enum GadgetType {
     BAMBOO_COPTER("bamboo_copter", 0, 0, true),
@@ -40,6 +40,10 @@ public enum GadgetType {
 
     public String translationKey() {
         return "gadget." + FutureGadgets.MOD_ID + "." + id;
+    }
+
+    public String usageKey() {
+        return "tooltip." + FutureGadgets.MOD_ID + "." + id + ".usage";
     }
 
     @Nullable

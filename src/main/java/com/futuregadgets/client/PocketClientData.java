@@ -45,6 +45,10 @@ public final class PocketClientData {
     }
 
     public static boolean isUnlocked(GadgetType type) {
+        var player = Minecraft.getInstance().player;
+        if (player != null && (player.isCreative() || player.isSpectator())) {
+            return true;
+        }
         return UNLOCKED.contains(type.id());
     }
 
@@ -57,6 +61,10 @@ public final class PocketClientData {
     }
 
     public static long cooldownRemaining(GadgetType type) {
+        var player = Minecraft.getInstance().player;
+        if (player != null && (player.isCreative() || player.isSpectator())) {
+            return 0L;
+        }
         Level level = Minecraft.getInstance().level;
         long now = level == null ? 0L : level.getGameTime();
         return Math.max(0L, COOLDOWNS.getOrDefault(type.id(), 0L) - now);

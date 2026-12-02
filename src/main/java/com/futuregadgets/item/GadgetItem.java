@@ -43,6 +43,8 @@ public class GadgetItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.futuregadgets.gadget_token").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(type.usageKey()).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.futuregadgets.creative").withStyle(ChatFormatting.DARK_GRAY));
         if (type.energyCost() > 0) {
             tooltip.add(Component.translatable("tooltip.futuregadgets.energy", type.energyCost())
                     .withStyle(ChatFormatting.AQUA));

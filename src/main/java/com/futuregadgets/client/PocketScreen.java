@@ -10,9 +10,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
+import java.util.Optional;
+
 public class PocketScreen extends Screen {
     private static final int PANEL_WIDTH = 220;
-    private static final int PANEL_HEIGHT = 160;
+    private static final int PANEL_HEIGHT = 190;
     private static final int CELL_WIDTH = 48;
     private static final int CELL_HEIGHT = 40;
 
@@ -88,7 +91,8 @@ public class PocketScreen extends Screen {
         if (this.hovered != null) {
             graphics.drawString(this.font,
                     Component.translatable(this.hovered.translationKey()),
-                    this.left + 10, this.top + 116, 0xFFFFFF, false);
+                    this.left + 10, this.top + 140, 0xFFFFFF, false);
+
             String status;
             if (!PocketClientData.isUnlocked(this.hovered)) {
                 status = Component.translatable("gui.futuregadgets.locked").getString();
@@ -98,12 +102,20 @@ public class PocketScreen extends Screen {
                         ? Component.translatable("gui.futuregadgets.cooldown", cooldown / 20.0F).getString()
                         : Component.translatable("gui.futuregadgets.ready").getString();
             }
-            graphics.drawString(this.font, status, this.left + 10, this.top + 128, 0xFFB0B0C0, false);
-        } else {
-            graphics.drawString(this.font,
-                    Component.translatable("gui.futuregadgets.pocket.hint"),
-                    this.left + 10, this.top + 128, 0xFF808090, false);
+            graphics.drawString(this.font, status, this.left + 10, this.top + 152, 0xFFB0B0C0, false);
+
+            graphics.renderTooltip(this.font, List.of(
+                    Component.translatable(this.hovered.translationKey()),
+                    Component.translatable(this.hovered.usageKey())
+            ), Optional.empty(), mouseX, mouseY);
         }
+
+        graphics.drawString(this.font,
+                Component.translatable("gui.futuregadgets.pocket.legend"),
+                this.left + 10, this.top + 166, 0xFFFFD34D, false);
+        graphics.drawString(this.font,
+                Component.translatable("gui.futuregadgets.pocket.legend2"),
+                this.left + 10, this.top + 178, 0xFF808090, false);
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }
@@ -122,7 +134,7 @@ public class PocketScreen extends Screen {
             GadgetType type = GadgetType.values()[index];
             if (button == 1) {
                 ModNetwork.sendToServer(new ToggleFavoritePacket(type.id()));
-            } else if (button == 0 && PocketClientData.isUnlocked(type)) {
+            } else if (button == 0) {
                 ModNetwork.sendToServer(new UseGadgetPacket(type.id()));
                 this.onClose();
             }

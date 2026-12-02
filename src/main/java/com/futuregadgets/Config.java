@@ -21,6 +21,10 @@ public final class Config {
             .comment("Time cloth cooldown in ticks.")
             .defineInRange("timeClothCooldown", 200, 0, 2400);
 
+    public static final ForgeConfigSpec.IntValue TIME_CLOTH_TICKS = BUILDER
+            .comment("How many block ticks the Time Cloth applies per use. 600 ticks = 30 seconds.")
+            .defineInRange("timeClothTicks", 600, 20, 2400);
+
     public static final ForgeConfigSpec.DoubleValue MALFUNCTION_CHANCE = BUILDER
             .comment("Chance of a comedic malfunction. 0 disables it.")
             .defineInRange("malfunctionChance", 0.02D, 0.0D, 1.0D);
@@ -34,6 +38,7 @@ public final class Config {
     public static int pocketCapacity = 10000;
     public static int airCannonCooldown = 20;
     public static int timeClothCooldown = 200;
+    public static int timeClothTicks = 600;
     public static double malfunctionChance = 0.02D;
     public static boolean requirePocket = true;
 
@@ -45,6 +50,7 @@ public final class Config {
         pocketCapacity = POCKET_CAPACITY.get();
         airCannonCooldown = AIR_CANNON_COOLDOWN.get();
         timeClothCooldown = TIME_CLOTH_COOLDOWN.get();
+        timeClothTicks = TIME_CLOTH_TICKS.get();
         malfunctionChance = MALFUNCTION_CHANCE.get();
         requirePocket = REQUIRE_POCKET.get();
     }

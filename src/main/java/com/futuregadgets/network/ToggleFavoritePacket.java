@@ -38,7 +38,8 @@ public record ToggleFavoritePacket(String gadgetId) {
                 PocketHelper.feedback(player, "message.futuregadgets.not_owner", false);
                 return;
             }
-            if (!data.isUnlocked(type)) {
+            boolean creative = player.isCreative() || player.isSpectator();
+            if (!creative && !data.isUnlocked(type)) {
                 PocketHelper.feedback(player, "message.futuregadgets.locked", false);
                 return;
             }
