@@ -20,7 +20,8 @@ public record SyncPocketPacket(
         List<String> unlocked,
         List<String> favorites,
         Map<String, Long> cooldowns,
-        String activeHead
+        String activeHead,
+        String selected
 ) {
     public static SyncPocketPacket from(PocketData data, long gameTime) {
         return new SyncPocketPacket(
@@ -29,7 +30,8 @@ public record SyncPocketPacket(
                 new ArrayList<>(data.getUnlocked()),
                 new ArrayList<>(data.getFavorites()),
                 new HashMap<>(data.getCooldowns()),
-                data.getActiveHeadId()
+                data.getActiveHeadId(),
+                data.getSelectedId()
         );
     }
 
@@ -54,6 +56,7 @@ public record SyncPocketPacket(
         }
 
         buf.writeUtf(this.activeHead);
+        buf.writeUtf(this.selected);
     }
 
     public static SyncPocketPacket decode(FriendlyByteBuf buf) {
@@ -79,7 +82,8 @@ public record SyncPocketPacket(
         }
 
         String activeHead = buf.readUtf();
-        return new SyncPocketPacket(energy, capacity, unlocked, favorites, cooldowns, activeHead);
+        String selected = buf.readUtf();
+        return new SyncPocketPacket(energy, capacity, unlocked, favorites, cooldowns, activeHead, selected);
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {

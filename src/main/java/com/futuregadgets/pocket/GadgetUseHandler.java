@@ -5,6 +5,8 @@ import com.futuregadgets.event.CommonEvents;
 import com.futuregadgets.gadget.GadgetType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -165,7 +167,8 @@ public final class GadgetUseHandler {
             if (effectPos != null) {
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                         effectPos.x, effectPos.y, effectPos.z,
-                        16, 0.3D, 0.3D, 0.3D, 0.0D);
+                        12, 0.3D, 0.3D, 0.3D, 0.0D);
+                spawnTimeRipple(player, level, effectPos);
             }
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.8F, 1.2F);
@@ -174,6 +177,36 @@ public final class GadgetUseHandler {
             PocketHelper.feedback(player, "message.futuregadgets.time_cloth_fail", false);
         }
         return success;
+    }
+
+    private static void spawnTimeRipple(ServerPlayer player, ServerLevel level, Vec3 center) {
+        MinecraftServer server = player.getServer();
+        if (server == null) {
+            return;
+        }
+
+        for (int tick = 0; tick < 20; tick++) {
+            final int delay = tick;
+            server.tell(new TickTask(delay, () -> {
+                double baseAngle = delay * 0.35D;
+                double radius = 0.75D + 0.15D * Math.sin(delay * 0.4D);
+                for (int i = 0; i < 10; i++) {
+                    double angle = baseAngle + Math.PI * 2.0D * i / 10.0D;
+                    double x = center.x + Math.cos(angle) * radius;
+                    double z = center.z + Math.sin(angle) * radius;
+                    double y = center.y + 0.1D + (delay % 10) * 0.12D;
+                    level.sendParticles(ParticleTypes.END_ROD, x, y, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                    level.sendParticles(ParticleTypes.ENCHANT, x, y + 0.15D, z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                }
+                level.sendParticles(ParticleTypes.END_ROD,
+                        center.x, center.y + 0.5D, center.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                if (delay % 4 == 0) {
+                    level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                            center.x, center.y + 1.0D, center.z,
+                            3, 0.3D, 0.3D, 0.3D, 0.0D);
+                }
+            }));
+        }
     }
 
     private static LivingEntity findLivingTarget(ServerPlayer player, double range, double minDot) {

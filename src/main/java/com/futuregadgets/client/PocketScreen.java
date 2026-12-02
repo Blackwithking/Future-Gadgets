@@ -15,7 +15,7 @@ import java.util.Optional;
 
 public class PocketScreen extends Screen {
     private static final int PANEL_WIDTH = 220;
-    private static final int PANEL_HEIGHT = 190;
+    private static final int PANEL_HEIGHT = 202;
     private static final int CELL_WIDTH = 48;
     private static final int CELL_HEIGHT = 40;
 
@@ -64,13 +64,16 @@ public class PocketScreen extends Screen {
             boolean unlocked = PocketClientData.isUnlocked(type);
             boolean favorite = PocketClientData.isFavorite(type);
             boolean active = PocketClientData.isActive(type);
+            boolean selected = PocketClientData.isSelected(type);
             boolean isHovered = mouseX >= x && mouseX < x + 40 && mouseY >= y && mouseY < y + 34;
             if (isHovered) {
                 this.hovered = type;
             }
 
             graphics.fill(x, y, x + 40, y + 34, unlocked ? 0xFF34344A : 0xFF202028);
-            int border = active ? 0xFF43D17A : (isHovered ? 0xFFFFFFFF : 0xFF6C6C8C);
+            int border = active
+                    ? 0xFF43D17A
+                    : (selected ? 0xFFFFD34D : (isHovered ? 0xFFFFFFFF : 0xFF6C6C8C));
             drawBorder(graphics, x, y, 40, 34, border);
 
             if (unlocked) {
@@ -85,6 +88,9 @@ public class PocketScreen extends Screen {
             }
             if (active) {
                 graphics.drawString(this.font, "ON", x + 2, y + 2, 0xFF43D17A, false);
+            }
+            if (selected) {
+                graphics.drawString(this.font, "R", x + 2, y + 24, 0xFFFFD34D, false);
             }
         }
 
@@ -116,6 +122,9 @@ public class PocketScreen extends Screen {
         graphics.drawString(this.font,
                 Component.translatable("gui.futuregadgets.pocket.legend2"),
                 this.left + 10, this.top + 178, 0xFF808090, false);
+        graphics.drawString(this.font,
+                Component.translatable("gui.futuregadgets.pocket.legend3"),
+                this.left + 10, this.top + 190, 0xFFFFD34D, false);
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }

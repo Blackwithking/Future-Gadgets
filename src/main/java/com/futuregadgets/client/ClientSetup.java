@@ -20,11 +20,20 @@ public final class ClientSetup {
             "key.categories.futuregadgets"
     );
 
+    public static final KeyMapping QUICK_USE_KEY = new KeyMapping(
+            "key.futuregadgets.quick_use",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_R,
+            "key.categories.futuregadgets"
+    );
+
     private ClientSetup() {
     }
 
     @SubscribeEvent
     public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(RADIAL_KEY);
+        event.register(QUICK_USE_KEY);
     }
 }

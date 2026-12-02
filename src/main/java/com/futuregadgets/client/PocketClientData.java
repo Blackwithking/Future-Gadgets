@@ -20,6 +20,7 @@ public final class PocketClientData {
     private static final Set<String> FAVORITES = new HashSet<>();
     private static final Map<String, Long> COOLDOWNS = new HashMap<>();
     private static String activeHead = "";
+    private static String selected = "";
 
     private PocketClientData() {
     }
@@ -34,6 +35,7 @@ public final class PocketClientData {
         COOLDOWNS.clear();
         COOLDOWNS.putAll(packet.cooldowns());
         activeHead = packet.activeHead();
+        selected = packet.selected();
     }
 
     public static int energy() {
@@ -58,6 +60,14 @@ public final class PocketClientData {
 
     public static boolean isActive(GadgetType type) {
         return type.id().equals(activeHead);
+    }
+
+    public static boolean isSelected(GadgetType type) {
+        return type.id().equals(selected);
+    }
+
+    public static GadgetType selectedType() {
+        return GadgetType.byId(selected);
     }
 
     public static long cooldownRemaining(GadgetType type) {

@@ -3,6 +3,7 @@ package com.futuregadgets.client;
 import com.futuregadgets.FutureGadgets;
 import com.futuregadgets.network.ModNetwork;
 import com.futuregadgets.network.RequestPocketPacket;
+import com.futuregadgets.network.UseSelectedGadgetPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
@@ -22,6 +23,11 @@ public final class ClientEvents {
         while (ClientSetup.RADIAL_KEY.consumeClick()) {
             if (Minecraft.getInstance().screen == null) {
                 ModNetwork.sendToServer(new RequestPocketPacket(true));
+            }
+        }
+        while (ClientSetup.QUICK_USE_KEY.consumeClick()) {
+            if (Minecraft.getInstance().screen == null) {
+                ModNetwork.sendToServer(new UseSelectedGadgetPacket());
             }
         }
     }

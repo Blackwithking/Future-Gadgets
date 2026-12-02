@@ -27,6 +27,8 @@ public final class PocketData {
     @Nullable
     private String activeHead;
     @Nullable
+    private String selected;
+    @Nullable
     private UUID owner;
 
     private PocketData() {
@@ -51,6 +53,9 @@ public final class PocketData {
 
         if (root.contains("ActiveHead")) {
             data.activeHead = root.getString("ActiveHead");
+        }
+        if (root.contains("Selected")) {
+            data.selected = root.getString("Selected");
         }
         if (root.contains("Owner")) {
             data.owner = root.getUUID("Owner");
@@ -86,6 +91,9 @@ public final class PocketData {
 
         if (this.activeHead != null) {
             root.putString("ActiveHead", this.activeHead);
+        }
+        if (this.selected != null) {
+            root.putString("Selected", this.selected);
         }
         if (this.owner != null) {
             root.putUUID("Owner", this.owner);
@@ -172,6 +180,18 @@ public final class PocketData {
 
     public String getActiveHeadId() {
         return this.activeHead == null ? "" : this.activeHead;
+    }
+
+    public boolean isSelected(GadgetType type) {
+        return type.id().equals(this.selected);
+    }
+
+    public void setSelected(GadgetType type) {
+        this.selected = type.id();
+    }
+
+    public String getSelectedId() {
+        return this.selected == null ? "" : this.selected;
     }
 
     @Nullable

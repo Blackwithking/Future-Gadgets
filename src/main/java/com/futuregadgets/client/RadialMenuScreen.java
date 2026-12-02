@@ -55,7 +55,9 @@ public class RadialMenuScreen extends Screen {
 
                 int border = isHovered
                         ? 0xFFFFFFFF
-                        : (PocketClientData.isActive(type) ? 0xFF43D17A : 0xFF8A8AA8);
+                        : (PocketClientData.isActive(type)
+                        ? 0xFF43D17A
+                        : (PocketClientData.isSelected(type) ? 0xFFFFD34D : 0xFF8A8AA8));
                 graphics.fill(x - 20, y - 20, x + 20, y + 20, 0xCC202030);
                 drawBorder(graphics, x - 20, y - 20, 40, 40, border);
                 graphics.renderItem(new ItemStack(ModItems.itemFor(type)), x - 8, y - 8);
@@ -68,6 +70,14 @@ public class RadialMenuScreen extends Screen {
             graphics.drawCenteredString(this.font,
                     Component.translatable("gui.futuregadgets.radial.energy", PocketClientData.energy()),
                     centerX, centerY - 4, 0xFFB0B0C0);
+
+            GadgetType selected = PocketClientData.selectedType();
+            if (selected != null) {
+                graphics.drawCenteredString(this.font,
+                        Component.translatable("gui.futuregadgets.radial.selected",
+                                Component.translatable(selected.translationKey())),
+                        centerX, centerY + 30, 0xFFFFD34D);
+            }
         }
 
         if (this.hovered != null) {

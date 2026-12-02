@@ -111,6 +111,7 @@ public final class PocketHelper {
         };
 
         if (success) {
+            data.setSelected(type);
             data.save(pocket);
             sync(player);
         }

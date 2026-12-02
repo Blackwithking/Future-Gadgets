@@ -48,6 +48,7 @@ public class FourDimensionalPocketItem extends Item {
         tooltip.add(Component.translatable("tooltip.futuregadgets.pocket.usage1").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.futuregadgets.pocket.usage2").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.futuregadgets.pocket.usage3").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.futuregadgets.pocket.usage4").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.futuregadgets.pocket.energy", data.getEnergy(), Config.pocketCapacity)
                 .withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("tooltip.futuregadgets.pocket.unlocked",
