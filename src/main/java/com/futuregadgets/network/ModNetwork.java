@@ -41,6 +41,8 @@ public final class ModNetwork {
                 UpdateBarrierFilterPacket::encode, UpdateBarrierFilterPacket::decode, UpdateBarrierFilterPacket::handle);
         CHANNEL.registerMessage(id++, BarrierStatePacket.class,
                 BarrierStatePacket::encode, BarrierStatePacket::decode, BarrierStatePacket::handle);
+        CHANNEL.registerMessage(id++, AdaptationStatePacket.class,
+                AdaptationStatePacket::encode, AdaptationStatePacket::decode, AdaptationStatePacket::handle);
         CHANNEL.registerMessage(id++, RequestBarrierFilterPacket.class,
                 RequestBarrierFilterPacket::encode, RequestBarrierFilterPacket::decode, RequestBarrierFilterPacket::handle);
     }

@@ -15,7 +15,8 @@
 - **壁垒球**：球壳对所有玩家可见。`BarrierStatePacket` 携带玩家 UUID 并按视野广播（`TRACKING_ENTITY_AND_SELF`），新客户端进入视野时经 `PlayerEvent.StartTracking` 补发同步；远程玩家被力场弹开时能看到球壳，不再是隐形墙。走出视距/换维度的残留状态由渲染器自动清理。
 - **壁垒球**：伤害拦截。排斥推不开的瞬时 AOE（苦力怕在壳外引爆）和单帧跨壳的高速投射物（箭速 3 格/tick 大于壳厚）曾会穿透伤害；现于攻击最外层（`LivingAttackEvent`）判定伤害来源：肇事者（爆炸实体、射手、近战攻击者）在判定球外则整次伤害连同击退一起无效。摔落、饥饿、状态效果等无外部来源的伤害不受影响。
 - **壁垒球**：统一判定几何。排斥判定球心从玩家脚底对齐到脚底上方 1 格（与渲染一致），判定/排斥/渲染共用 `BarrierManager.RADIUS` 与 `CENTER_Y_OFFSET`，看到哪里就护到哪里。
-- 网络协议升级到 6（`BarrierStatePacket` 格式变更，不兼容旧客户端）。
+- **适应灯**：泡在岩浆中完全无伤无火。火焰伤害改为在攻击最外层 `LivingAttackEvent` 取消——整条 hurt 流程短路，无伤害、无受击红闪、无受击音效，也不残留无敌帧副作用，`LivingHurtEvent` 旧分支保留作纵深；着火的根源在客户端——客户端 baseTick 会本地执行 `lavaHurt` 的 `igniteForSeconds(15)`，服务端清火压不住屏幕上的火焰 overlay——新增 `AdaptationStatePacket` 把激活状态同步给本人，客户端每 tick 抹掉本地着火计时，火焰 overlay 不再出现。
+- 网络协议升级到 6（`BarrierStatePacket` 格式变更，不兼容旧客户端；含适应灯状态包）。
 - `gradlew build` 成功，产物 `futuregadgets-0.2.4.jar`。
 
 ## 0.2.3 — 2026-12-03

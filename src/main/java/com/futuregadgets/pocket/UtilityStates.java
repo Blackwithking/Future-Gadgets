@@ -4,6 +4,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import com.futuregadgets.network.AdaptationStatePacket;
+import com.futuregadgets.network.ModNetwork;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -119,6 +121,7 @@ public final class UtilityStates {
         ADAPTATION_UNTIL.put(player.getUUID(), now + ADAPTATION_DURATION_TICKS);
         clearAllEffects(player);
         keepAirAndFireSafe(player);
+        ModNetwork.sendToPlayer(player, new AdaptationStatePacket(true));
         player.displayClientMessage(
                 Component.translatable("message.futuregadgets.adaptation_light_used"), true);
     }
@@ -131,6 +134,7 @@ public final class UtilityStates {
         }
         if (!player.isAlive() || now >= until) {
             ADAPTATION_UNTIL.remove(uuid);
+            ModNetwork.sendToPlayer(player, new AdaptationStatePacket(false));
             player.displayClientMessage(
                     Component.translatable("message.futuregadgets.adaptation_light_end"), true);
             return;

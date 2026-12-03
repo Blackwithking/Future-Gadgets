@@ -1,5 +1,6 @@
 package com.futuregadgets.client;
 
+import com.futuregadgets.network.AdaptationStatePacket;
 import com.futuregadgets.network.FeedbackPacket;
 import com.futuregadgets.network.SyncPocketPacket;
 import com.futuregadgets.pocket.BarrierFilter;
@@ -34,6 +35,10 @@ public final class ClientPacketHandler {
 
     public static void handleBarrierState(UUID playerId, boolean active) {
         BarrierClientState.setActive(playerId, active);
+    }
+
+    public static void handleAdaptationState(boolean active) {
+        AdaptationClientState.setActive(active);
     }
 
     public static void handleFeedback(FeedbackPacket packet) {

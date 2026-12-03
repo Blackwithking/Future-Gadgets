@@ -164,6 +164,26 @@ public final class CommonEvents {
     }
 
     /**
+     * 适应灯：火焰类伤害（岩浆、火焰、岩浆块、火焰弹、燃烧箭等）在攻击最外层
+     * 就被取消——整条 hurt 流程短路，无伤害、无受击红闪、无受击音效，也不残留
+     * 无敌帧副作用，泡在岩浆里就像泡在水里一样安静。
+     * onLivingHurt 里的旧分支保留作为纵深防御（防其它模组绕过攻击事件）。
+     */
+    @SubscribeEvent
+    public static void onAdaptationFireAttack(LivingAttackEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) {
+            return;
+        }
+        if (!UtilityStates.isAdaptationActive(player, player.level().getGameTime())) {
+            return;
+        }
+        if (isFireDamage(event.getSource())) {
+            player.setRemainingFireTicks(0);
+            event.setCanceled(true);
+        }
+    }
+
+    /**
      * 壁垒球：来自球壳之外的伤害一律无法穿透。
      *
      * 排斥逻辑每 tick 把实体推出球壳，但挡不住瞬时的爆炸 AOE——苦力怕在壳外引爆，
