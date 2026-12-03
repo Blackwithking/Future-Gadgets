@@ -110,9 +110,15 @@ public final class UtilityStates {
         }
     }
 
+    public static boolean isAdaptationActive(ServerPlayer player, long now) {
+        Long until = ADAPTATION_UNTIL.get(player.getUUID());
+        return until != null && now < until;
+    }
+
     public static void startAdaptation(ServerPlayer player, long now) {
         ADAPTATION_UNTIL.put(player.getUUID(), now + ADAPTATION_DURATION_TICKS);
         clearBeneficialEffects(player);
+        keepAirAndFireSafe(player);
         player.displayClientMessage(
                 Component.translatable("message.futuregadgets.adaptation_light_used"), true);
     }
@@ -130,6 +136,16 @@ public final class UtilityStates {
             return;
         }
         clearBeneficialEffects(player);
+        keepAirAndFireSafe(player);
+    }
+
+    private static void keepAirAndFireSafe(ServerPlayer player) {
+        if (player.getAirSupply() < player.getMaxAirSupply()) {
+            player.setAirSupply(player.getMaxAirSupply());
+        }
+        if (player.getRemainingFireTicks() > 0) {
+            player.setRemainingFireTicks(0);
+        }
     }
 
     private static void clearBeneficialEffects(ServerPlayer player) {

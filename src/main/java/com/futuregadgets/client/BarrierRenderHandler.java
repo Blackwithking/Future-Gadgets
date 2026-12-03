@@ -32,6 +32,9 @@ public final class BarrierRenderHandler {
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
+        /*
+         * 0.2.3: temporarily disabled. The custom sphere shell did not match the
+         * requested visual style; keep the class for a future renderer.
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS
                 || !BarrierClientState.active()) {
             return;
@@ -86,6 +89,7 @@ public final class BarrierRenderHandler {
 
         poseStack.popPose();
         buffers.endBatch(RenderType.lines());
+        */
     }
 
     private static void addLine(VertexConsumer consumer, Matrix4f matrix, Matrix3f normal,

@@ -10,6 +10,7 @@ import com.futuregadgets.pocket.PocketHelper;
 import com.futuregadgets.pocket.UtilityStates;
 import com.futuregadgets.registry.ModItems;
 import net.minecraft.commands.Commands;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -129,6 +130,14 @@ public final class CommonEvents {
 
     @SubscribeEvent
     public static void onLivingHurt(LivingHurtEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && UtilityStates.isAdaptationActive(player, player.level().getGameTime())
+                && event.getSource().is(DamageTypeTags.IS_FIRE)) {
+            player.setRemainingFireTicks(0);
+            event.setCanceled(true);
+            return;
+        }
+
         var source = event.getSource().getEntity();
         if (event.getEntity() instanceof ServerPlayer owner
                 && source instanceof LivingEntity attacker
