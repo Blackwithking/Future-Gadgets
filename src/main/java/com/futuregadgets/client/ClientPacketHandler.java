@@ -9,6 +9,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.UUID;
+
 @OnlyIn(Dist.CLIENT)
 public final class ClientPacketHandler {
     private ClientPacketHandler() {
@@ -30,8 +32,8 @@ public final class ClientPacketHandler {
         Minecraft.getInstance().setScreen(new BarrierFilterScreen(filter));
     }
 
-    public static void handleBarrierState(boolean active) {
-        BarrierClientState.setActive(active);
+    public static void handleBarrierState(UUID playerId, boolean active) {
+        BarrierClientState.setActive(playerId, active);
     }
 
     public static void handleFeedback(FeedbackPacket packet) {

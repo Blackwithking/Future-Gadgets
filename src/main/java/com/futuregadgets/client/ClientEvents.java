@@ -41,11 +41,11 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
-        BarrierClientState.setActive(false);
+        BarrierClientState.clear();
     }
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        BarrierClientState.setActive(false);
+        BarrierClientState.clear();
     }
 }

@@ -2,6 +2,8 @@ package com.futuregadgets.event;
 
 import com.futuregadgets.FutureGadgets;
 import com.futuregadgets.gadget.GadgetType;
+import com.futuregadgets.network.BarrierStatePacket;
+import com.futuregadgets.network.ModNetwork;
 import com.futuregadgets.pocket.BarrierManager;
 import com.futuregadgets.pocket.CharmedMobs;
 import com.futuregadgets.pocket.FlightHelper;
@@ -168,6 +170,19 @@ public final class CommonEvents {
         }
         for (int i = 0; i < count; i++) {
             server.execute(() -> absorbCraftedGadget(player, type));
+        }
+    }
+
+    /**
+     * 有客户端开始看到某位玩家时（进入视距、跨维度重进、重新登录后的初次相遇），
+     * 把对方的壁垒球状态补发一份，避免晚加入的客户端漏看球壳。
+     */
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer viewer
+                && event.getTarget() instanceof ServerPlayer target
+                && BarrierManager.isActive(target)) {
+            ModNetwork.sendToPlayer(viewer, new BarrierStatePacket(target.getUUID(), true));
         }
     }
 

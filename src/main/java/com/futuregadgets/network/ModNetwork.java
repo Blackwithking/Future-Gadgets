@@ -8,7 +8,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(FutureGadgets.MOD_ID, "main"),
             () -> PROTOCOL,
@@ -47,6 +47,14 @@ public final class ModNetwork {
 
     public static <T> void sendToPlayer(ServerPlayer player, T packet) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    /**
+     * 发给正在跟踪 player 的所有客户端以及 player 自己。
+     * 用于壁垒球这类“所有旁观者都该看到”的按视野广播状态。
+     */
+    public static <T> void sendToTrackingAndSelf(ServerPlayer player, T packet) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), packet);
     }
 
     public static <T> void sendToServer(T packet) {

@@ -47,7 +47,7 @@ public final class BarrierManager {
 
     public static boolean toggle(ServerPlayer player, PocketData data) {
         if (ACTIVE.remove(player.getUUID())) {
-            ModNetwork.sendToPlayer(player, new BarrierStatePacket(false));
+            broadcastState(player, false);
             PocketHelper.feedback(player, "message.futuregadgets.barrier_off", true);
             return true;
         }
@@ -64,7 +64,7 @@ public final class BarrierManager {
             PocketHelper.sync(player);
         }
         ACTIVE.add(player.getUUID());
-        ModNetwork.sendToPlayer(player, new BarrierStatePacket(true));
+        broadcastState(player, true);
         PocketHelper.feedback(player, "message.futuregadgets.barrier_on", true);
         return true;
     }
@@ -105,9 +105,17 @@ public final class BarrierManager {
 
     private static void deactivate(ServerPlayer player, String messageKey, boolean success) {
         if (ACTIVE.remove(player.getUUID())) {
-            ModNetwork.sendToPlayer(player, new BarrierStatePacket(false));
+            broadcastState(player, false);
             PocketHelper.feedback(player, messageKey, success);
         }
+    }
+
+    /**
+     * 壁垒球状态按视野广播：开着盾的玩家周围的每个人（以及他自己）都要知道，
+     * 这样其他客户端才能渲染球壳，玩家被力场弹开时也不会面对一堵看不见的墙。
+     */
+    private static void broadcastState(ServerPlayer player, boolean active) {
+        ModNetwork.sendToTrackingAndSelf(player, new BarrierStatePacket(player.getUUID(), active));
     }
 
     private static void repelEntities(ServerPlayer player, BarrierFilter filter) {
