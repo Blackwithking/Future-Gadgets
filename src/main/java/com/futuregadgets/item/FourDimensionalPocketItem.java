@@ -43,6 +43,33 @@ public class FourDimensionalPocketItem extends Item {
     }
 
     @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        PocketData data = PocketData.get(stack);
+        int capacity = Math.max(1, Config.pocketCapacity);
+        float ratio = Math.min(1.0F, data.getEnergy() / (float) capacity);
+        return Math.round(13.0F * ratio);
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        PocketData data = PocketData.get(stack);
+        int capacity = Math.max(1, Config.pocketCapacity);
+        float ratio = Math.min(1.0F, data.getEnergy() / (float) capacity);
+        if (ratio > 0.6F) {
+            return 0x43D17A;
+        }
+        if (ratio > 0.3F) {
+            return 0xFFD34D;
+        }
+        return 0xFF5A5A;
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         PocketData data = PocketData.get(stack);
         tooltip.add(Component.translatable("tooltip.futuregadgets.pocket.usage1").withStyle(ChatFormatting.GRAY));

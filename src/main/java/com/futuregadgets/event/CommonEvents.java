@@ -17,13 +17,19 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -46,6 +52,12 @@ public final class CommonEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase == TickEvent.Phase.START) {
+            if (event.player instanceof ServerPlayer startPlayer && !startPlayer.level().isClientSide) {
+                UtilityStates.tickAdaptation(startPlayer, startPlayer.serverLevel().getGameTime());
+            }
+            return;
+        }
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
@@ -134,7 +146,7 @@ public final class CommonEvents {
     public static void onLivingHurt(LivingHurtEvent event) {
         if (event.getEntity() instanceof ServerPlayer player
                 && UtilityStates.isAdaptationActive(player, player.level().getGameTime())
-                && event.getSource().is(DamageTypeTags.IS_FIRE)) {
+                && isFireDamage(event.getSource())) {
             player.setRemainingFireTicks(0);
             event.setCanceled(true);
             return;
@@ -149,6 +161,69 @@ public final class CommonEvents {
         if (source instanceof ServerPlayer owner) {
             CharmedMobs.onOwnerAttack(owner, event.getEntity());
         }
+    }
+
+    /**
+     * 壁垒球：来自球壳之外的伤害一律无法穿透。
+     *
+     * 排斥逻辑每 tick 把实体推出球壳，但挡不住瞬时的爆炸 AOE——苦力怕在壳外引爆，
+     * 伤害本身不经过实体排斥，直接按距离结算打到壳内玩家；也拦不住高速投射物——
+     * 箭一个 tick 飞行 3 格、大于壳厚，可以一帧内“进壳+命中”。所以在攻击最外层
+     * 再设一道防线：只要伤害的肇事者（爆炸实体、射手、近战攻击者）位于判定球外，
+     * 整次伤害连同击退、受击动画一起取消。摔落、饥饿、状态效果等无外部来源的
+     * 伤害不算“穿透”，照常生效。
+     */
+    @SubscribeEvent
+    public static void onLivingAttack(LivingAttackEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) {
+            return;
+        }
+        if (!BarrierManager.isActive(player)) {
+            return;
+        }
+        if (isBlockedByBarrier(player, event.getSource())) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static boolean isBlockedByBarrier(ServerPlayer player, DamageSource source) {
+        Vec3 sourcePos = barrierSourcePosition(source);
+        if (sourcePos == null) {
+            return false;
+        }
+        Vec3 center = player.position().add(0.0D, BarrierManager.CENTER_Y_OFFSET, 0.0D);
+        return sourcePos.distanceToSqr(center) > BarrierManager.RADIUS * BarrierManager.RADIUS;
+    }
+
+    /**
+     * 找出伤害“从哪里来”：
+     * 1. 优先取肇事者（causing entity）——射手、近战攻击者、爆炸实体（苦力怕/TNT 点火人）；
+     * 2. 肇事者不明时取投射物主人（如发射器射出的箭 owner 为空的兜底）；
+     * 3. 再退而取直接实体命中前一 tick 的位置——高速箭命中瞬间已在壳内，
+     *    用它进壳前的位置判断来向；
+     * 4. 都没有（摔落、饥饿、状态效果）则返回 null，放行不挡。
+     */
+    private static Vec3 barrierSourcePosition(DamageSource source) {
+        Entity causing = source.getEntity();
+        if (causing != null) {
+            return causing.position();
+        }
+        if (source.getDirectEntity() instanceof Projectile projectile && projectile.getOwner() != null) {
+            return projectile.getOwner().position();
+        }
+        if (source.getDirectEntity() != null) {
+            Entity direct = source.getDirectEntity();
+            return new Vec3(direct.xOld, direct.yOld, direct.zOld);
+        }
+        return source.getSourcePosition();
+    }
+
+    private static boolean isFireDamage(DamageSource source) {
+        return source.is(DamageTypeTags.IS_FIRE)
+                || source.is(DamageTypes.LAVA)
+                || source.is(DamageTypes.IN_FIRE)
+                || source.is(DamageTypes.ON_FIRE)
+                || source.is(DamageTypes.HOT_FLOOR);
     }
 
     @SubscribeEvent

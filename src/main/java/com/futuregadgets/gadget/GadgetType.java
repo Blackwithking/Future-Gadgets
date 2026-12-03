@@ -9,7 +9,7 @@ public enum GadgetType {
     AIR_CANNON("air_cannon", 20, 20, false),
     STONE_HAT("stone_hat", 0, 0, true),
     TIME_CLOTH("time_cloth", 100, 200, false),
-    FLOATING_PILL("floating_pill", 100, 400, false),
+    FLOATING_PILL("floating_pill", 100, 100, false),
     MOMOTARO_DANGO("momotaro_dango", 50, 100, false),
     ADAPTATION_LIGHT("adaptation_light", 150, 600, false),
     RESTORATION_LIGHT("restoration_light", 200, 600, false),

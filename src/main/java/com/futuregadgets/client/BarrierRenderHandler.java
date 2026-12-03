@@ -1,6 +1,7 @@
 package com.futuregadgets.client;
 
 import com.futuregadgets.FutureGadgets;
+import com.futuregadgets.pocket.BarrierManager;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -43,10 +44,12 @@ import java.util.UUID;
  */
 @Mod.EventBusSubscriber(modid = FutureGadgets.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class BarrierRenderHandler {
-    /** 与 BarrierManager.RADIUS 保持一致，视觉壳即排斥力场的边界。 */
-    private static final double RADIUS = 2.5D;
-    /** 球心相对玩家脚底的高度，让壳对称笼罩全身。 */
-    private static final double CENTER_Y_OFFSET = 1.0D;
+    /**
+     * 半径与球心直接引用服务端的判定球常量（BarrierManager.RADIUS / CENTER_Y_OFFSET），
+     * 排斥、伤害拦截、渲染三者共用，保证视觉壳与实际防护范围逐格重合。
+     */
+    private static final double RADIUS = BarrierManager.RADIUS;
+    private static final double CENTER_Y_OFFSET = BarrierManager.CENTER_Y_OFFSET;
     /** 球面细分：纬度带数与经度分段数，越大壳越圆润。 */
     private static final int LAT_BANDS = 14;
     private static final int LON_BANDS = 24;

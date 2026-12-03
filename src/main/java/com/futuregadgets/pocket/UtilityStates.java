@@ -117,7 +117,7 @@ public final class UtilityStates {
 
     public static void startAdaptation(ServerPlayer player, long now) {
         ADAPTATION_UNTIL.put(player.getUUID(), now + ADAPTATION_DURATION_TICKS);
-        clearBeneficialEffects(player);
+        clearAllEffects(player);
         keepAirAndFireSafe(player);
         player.displayClientMessage(
                 Component.translatable("message.futuregadgets.adaptation_light_used"), true);
@@ -135,7 +135,7 @@ public final class UtilityStates {
                     Component.translatable("message.futuregadgets.adaptation_light_end"), true);
             return;
         }
-        clearBeneficialEffects(player);
+        clearAllEffects(player);
         keepAirAndFireSafe(player);
     }
 
@@ -148,11 +148,9 @@ public final class UtilityStates {
         }
     }
 
-    private static void clearBeneficialEffects(ServerPlayer player) {
+    private static void clearAllEffects(ServerPlayer player) {
         for (MobEffectInstance effect : new ArrayList<>(player.getActiveEffects())) {
-            if (effect.getEffect().isBeneficial()) {
-                player.removeEffect(effect.getEffect());
-            }
+            player.removeEffect(effect.getEffect());
         }
     }
 

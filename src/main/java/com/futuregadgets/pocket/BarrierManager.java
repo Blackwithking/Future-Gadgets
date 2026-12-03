@@ -14,17 +14,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
 public final class BarrierManager {
-    private static final double RADIUS = 2.5D;
+    /**
+     * 壁垒判定球半径。排斥、伤害拦截与客户端渲染共用同一组常量，
+     * 保证玩家看到的球壳就是实际防护范围。
+     */
+    public static final double RADIUS = 2.5D;
+    /** 判定球球心相对玩家脚底的高度，与渲染球心一致，让壳对称笼罩全身。 */
+    public static final double CENTER_Y_OFFSET = 1.0D;
     private static final int ENERGY_PER_TICK = 2;
 
     private static final Map<UUID, BarrierFilter> FILTERS = new HashMap<>();
@@ -98,7 +103,7 @@ public final class BarrierManager {
 
         BarrierFilter filter = getFilter(player);
         repelEntities(player, filter);
-        if (filter.breakBlocks() && player.tickCount % 20 == 0) {
+        if (filter.breakBlocks()) {
             breakBlocks(player);
         }
     }
@@ -126,8 +131,10 @@ public final class BarrierManager {
                         && !entity.isSpectator()
                         && filter.shouldRepel(entity, player));
 
+        Vec3 center = player.position().add(0.0D, CENTER_Y_OFFSET, 0.0D);
         for (Entity entity : entities) {
-            double distance = entity.position().distanceTo(player.position());
+            // 判定球与渲染球壳同球心（脚底上方 CENTER_Y_OFFSET），实体的位置距离球心超过半径才算出壳。
+            double distance = entity.position().distanceTo(center);
             if (distance >= RADIUS) {
                 continue;
             }
@@ -186,12 +193,9 @@ public final class BarrierManager {
             }
         }
 
-        Collections.shuffle(candidates, new Random(level.random.nextLong()));
+        candidates.sort(Comparator.comparingDouble(pos -> pos.distSqr(center)));
         int broken = 0;
         for (BlockPos pos : candidates) {
-            if (broken >= 6) {
-                break;
-            }
             if (level.destroyBlock(pos, true, player)) {
                 broken++;
             }
