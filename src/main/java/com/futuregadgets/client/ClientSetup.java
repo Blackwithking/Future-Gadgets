@@ -28,6 +28,14 @@ public final class ClientSetup {
             "key.categories.futuregadgets"
     );
 
+    public static final KeyMapping BARRIER_FILTER_KEY = new KeyMapping(
+            "key.futuregadgets.barrier_filter",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_B,
+            "key.categories.futuregadgets"
+    );
+
     private ClientSetup() {
     }
 
@@ -35,5 +43,6 @@ public final class ClientSetup {
     public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(RADIAL_KEY);
         event.register(QUICK_USE_KEY);
+        event.register(BARRIER_FILTER_KEY);
     }
 }

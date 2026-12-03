@@ -2,6 +2,7 @@ package com.futuregadgets.client;
 
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.network.ModNetwork;
+import com.futuregadgets.network.RequestBarrierFilterPacket;
 import com.futuregadgets.network.ToggleFavoritePacket;
 import com.futuregadgets.network.UseGadgetPacket;
 import com.futuregadgets.registry.ModItems;
@@ -15,9 +16,9 @@ import java.util.Optional;
 
 public class PocketScreen extends Screen {
     private static final int PANEL_WIDTH = 220;
-    private static final int PANEL_HEIGHT = 202;
+    private static final int PANEL_HEIGHT = 236;
     private static final int CELL_WIDTH = 48;
-    private static final int CELL_HEIGHT = 40;
+    private static final int CELL_HEIGHT = 38;
 
     private int left;
     private int top;
@@ -97,7 +98,7 @@ public class PocketScreen extends Screen {
         if (this.hovered != null) {
             graphics.drawString(this.font,
                     Component.translatable(this.hovered.translationKey()),
-                    this.left + 10, this.top + 140, 0xFFFFFF, false);
+                    this.left + 10, this.top + 178, 0xFFFFFF, false);
 
             String status;
             if (!PocketClientData.isUnlocked(this.hovered)) {
@@ -108,7 +109,7 @@ public class PocketScreen extends Screen {
                         ? Component.translatable("gui.futuregadgets.cooldown", cooldown / 20.0F).getString()
                         : Component.translatable("gui.futuregadgets.ready").getString();
             }
-            graphics.drawString(this.font, status, this.left + 10, this.top + 152, 0xFFB0B0C0, false);
+            graphics.drawString(this.font, status, this.left + 10, this.top + 190, 0xFFB0B0C0, false);
 
             graphics.renderTooltip(this.font, List.of(
                     Component.translatable(this.hovered.translationKey()),
@@ -118,13 +119,13 @@ public class PocketScreen extends Screen {
 
         graphics.drawString(this.font,
                 Component.translatable("gui.futuregadgets.pocket.legend"),
-                this.left + 10, this.top + 166, 0xFFFFD34D, false);
+                this.left + 10, this.top + 202, 0xFFFFD34D, false);
         graphics.drawString(this.font,
                 Component.translatable("gui.futuregadgets.pocket.legend2"),
-                this.left + 10, this.top + 178, 0xFF808090, false);
+                this.left + 10, this.top + 214, 0xFF808090, false);
         graphics.drawString(this.font,
                 Component.translatable("gui.futuregadgets.pocket.legend3"),
-                this.left + 10, this.top + 190, 0xFFFFD34D, false);
+                this.left + 10, this.top + 226, 0xFFFFD34D, false);
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }
@@ -144,7 +145,11 @@ public class PocketScreen extends Screen {
             if (button == 1) {
                 ModNetwork.sendToServer(new ToggleFavoritePacket(type.id()));
             } else if (button == 0) {
-                ModNetwork.sendToServer(new UseGadgetPacket(type.id()));
+                if (type == GadgetType.BARRIER_BALL && hasShiftDown()) {
+                    ModNetwork.sendToServer(new RequestBarrierFilterPacket());
+                } else {
+                    ModNetwork.sendToServer(new UseGadgetPacket(type.id()));
+                }
                 this.onClose();
             }
             return true;

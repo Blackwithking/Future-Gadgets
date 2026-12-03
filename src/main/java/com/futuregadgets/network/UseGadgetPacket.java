@@ -1,6 +1,7 @@
 package com.futuregadgets.network;
 
 import com.futuregadgets.gadget.GadgetType;
+import com.futuregadgets.pocket.BarrierManager;
 import com.futuregadgets.pocket.PocketHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,6 +23,11 @@ public record UseGadgetPacket(String gadgetId) {
             ServerPlayer player = ctx.get().getSender();
             GadgetType type = GadgetType.byId(this.gadgetId);
             if (player != null && type != null) {
+                if (type == GadgetType.BARRIER_BALL && player.isShiftKeyDown()) {
+                    PocketHelper.selectGadget(player, type);
+                    ModNetwork.sendToPlayer(player, new OpenBarrierFilterPacket(BarrierManager.getFilter(player)));
+                    return;
+                }
                 PocketHelper.useGadget(player, type);
             }
         });

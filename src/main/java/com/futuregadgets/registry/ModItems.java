@@ -50,6 +50,31 @@ public final class ModItems {
             () -> new GadgetItem(GadgetType.TIME_CLOTH, new Item.Properties().stacksTo(1))
     );
 
+    public static final RegistryObject<Item> FLOATING_PILL = ITEMS.register(
+            "floating_pill",
+            () -> new GadgetItem(GadgetType.FLOATING_PILL, new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> MOMOTARO_DANGO = ITEMS.register(
+            "momotaro_dango",
+            () -> new GadgetItem(GadgetType.MOMOTARO_DANGO, new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> ADAPTATION_LIGHT = ITEMS.register(
+            "adaptation_light",
+            () -> new GadgetItem(GadgetType.ADAPTATION_LIGHT, new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> RESTORATION_LIGHT = ITEMS.register(
+            "restoration_light",
+            () -> new GadgetItem(GadgetType.RESTORATION_LIGHT, new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> BARRIER_BALL = ITEMS.register(
+            "barrier_ball",
+            () -> new GadgetItem(GadgetType.BARRIER_BALL, new Item.Properties().stacksTo(1))
+    );
+
     public static final RegistryObject<Item> FUTURE_BATTERY = ITEMS.register(
             "future_battery",
             () -> new FutureBatteryItem(new Item.Properties())
@@ -62,6 +87,11 @@ public final class ModItems {
         BY_TYPE.put(GadgetType.AIR_CANNON, AIR_CANNON);
         BY_TYPE.put(GadgetType.STONE_HAT, STONE_HAT);
         BY_TYPE.put(GadgetType.TIME_CLOTH, TIME_CLOTH);
+        BY_TYPE.put(GadgetType.FLOATING_PILL, FLOATING_PILL);
+        BY_TYPE.put(GadgetType.MOMOTARO_DANGO, MOMOTARO_DANGO);
+        BY_TYPE.put(GadgetType.ADAPTATION_LIGHT, ADAPTATION_LIGHT);
+        BY_TYPE.put(GadgetType.RESTORATION_LIGHT, RESTORATION_LIGHT);
+        BY_TYPE.put(GadgetType.BARRIER_BALL, BARRIER_BALL);
     }
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()

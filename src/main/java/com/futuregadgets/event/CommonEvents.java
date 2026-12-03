@@ -2,9 +2,12 @@ package com.futuregadgets.event;
 
 import com.futuregadgets.FutureGadgets;
 import com.futuregadgets.gadget.GadgetType;
+import com.futuregadgets.pocket.BarrierManager;
+import com.futuregadgets.pocket.CharmedMobs;
 import com.futuregadgets.pocket.FlightHelper;
 import com.futuregadgets.pocket.PocketData;
 import com.futuregadgets.pocket.PocketHelper;
+import com.futuregadgets.pocket.UtilityStates;
 import com.futuregadgets.registry.ModItems;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -12,12 +15,14 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
@@ -46,8 +51,13 @@ public final class CommonEvents {
         }
 
         FlightHelper.tick(player);
+        long now = player.serverLevel().getGameTime();
+        UtilityStates.tickFloat(player, now);
+        UtilityStates.tickAdaptation(player, now);
+        BarrierManager.tick(player);
 
         if (player.tickCount % 20 == 0) {
+            CharmedMobs.tick(player);
             PocketData data = PocketHelper.getData(player);
             if (data != null && data.isActive(GadgetType.STONE_HAT)) {
                 boolean active = true;
@@ -75,13 +85,23 @@ public final class CommonEvents {
         if (!(event.getEntity() instanceof Mob mob)) {
             return;
         }
+        if (mob.level().isClientSide) {
+            return;
+        }
+        if (CharmedMobs.isCharmed(mob)
+                && event.getNewTarget() instanceof Mob target
+                && CharmedMobs.isCharmed(target)) {
+            event.setCanceled(true);
+            return;
+        }
         if (!(event.getNewTarget() instanceof Player player)) {
             return;
         }
         if (!(player instanceof ServerPlayer)) {
             return;
         }
-        if (mob.level().isClientSide) {
+        if (CharmedMobs.isCharmedBy(mob, player)) {
+            event.setCanceled(true);
             return;
         }
         if (isBoss(mob) || isProvoked(player, mob)) {
@@ -103,6 +123,20 @@ public final class CommonEvents {
         if (event.getEntity() instanceof ServerPlayer player && event.getTarget() instanceof Mob mob) {
             PROVOKED_UNTIL.computeIfAbsent(player.getUUID(), key -> new HashMap<>())
                     .put(mob.getUUID(), player.level().getGameTime() + 200L);
+            CharmedMobs.onOwnerAttack(player, mob);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLivingHurt(LivingHurtEvent event) {
+        var source = event.getSource().getEntity();
+        if (event.getEntity() instanceof ServerPlayer owner
+                && source instanceof LivingEntity attacker
+                && attacker != owner) {
+            CharmedMobs.onOwnerAttacked(owner, attacker);
+        }
+        if (source instanceof ServerPlayer owner) {
+            CharmedMobs.onOwnerAttack(owner, event.getEntity());
         }
     }
 
@@ -235,6 +269,9 @@ public final class CommonEvents {
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             FlightHelper.revoke(player);
+            UtilityStates.clear(player);
+            BarrierManager.clear(player.getUUID());
+            CharmedMobs.clear(player.getUUID());
         }
         UUID uuid = event.getEntity().getUUID();
         PROVOKED_UNTIL.remove(uuid);
@@ -245,6 +282,9 @@ public final class CommonEvents {
     public static void onClone(PlayerEvent.Clone event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             FlightHelper.revoke(player);
+            UtilityStates.clear(player);
+            BarrierManager.clear(player.getUUID());
+            CharmedMobs.clear(player.getUUID());
         }
     }
 
@@ -252,5 +292,8 @@ public final class CommonEvents {
     public static void onServerStopping(ServerStoppingEvent event) {
         PROVOKED_UNTIL.clear();
         FlightHelper.clearAll();
+        UtilityStates.clearAll();
+        BarrierManager.clearAll();
+        CharmedMobs.clearAll();
     }
 }

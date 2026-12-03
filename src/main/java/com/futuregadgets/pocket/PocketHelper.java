@@ -80,6 +80,29 @@ public final class PocketHelper {
         ModNetwork.sendToPlayer(player, new FeedbackPacket(messageKey, success));
     }
 
+    public static boolean selectGadget(ServerPlayer player, GadgetType type) {
+        ItemStack pocket = findPocket(player);
+        if (pocket.isEmpty()) {
+            feedback(player, "message.futuregadgets.no_pocket", false);
+            return false;
+        }
+        PocketData data = PocketData.get(pocket);
+        if (!isBoundTo(player, data)) {
+            feedback(player, "message.futuregadgets.not_owner", false);
+            return false;
+        }
+        if (!player.isCreative() && !player.isSpectator() && !data.isUnlocked(type)) {
+            feedback(player, "message.futuregadgets.locked", false);
+            return false;
+        }
+        if (!data.isSelected(type)) {
+            data.setSelected(type);
+            data.save(pocket);
+            sync(player);
+        }
+        return true;
+    }
+
     public static boolean useGadget(ServerPlayer player, GadgetType type) {
         ItemStack pocket = findPocket(player);
         if (pocket.isEmpty()) {
@@ -98,6 +121,12 @@ public final class PocketHelper {
             return false;
         }
 
+        if (!data.isSelected(type)) {
+            data.setSelected(type);
+            data.save(pocket);
+            sync(player);
+        }
+
         long now = player.serverLevel().getGameTime();
         if (!creative && data.getCooldownRemaining(type, now) > 0) {
             feedback(player, "message.futuregadgets.cooldown", false);
@@ -108,6 +137,11 @@ public final class PocketHelper {
             case BAMBOO_COPTER, STONE_HAT -> GadgetUseHandler.toggleHead(player, data, type);
             case AIR_CANNON -> GadgetUseHandler.airCannon(player, data, now);
             case TIME_CLOTH -> GadgetUseHandler.timeCloth(player, data, now);
+            case FLOATING_PILL -> GadgetUseHandler.floatingPill(player, data, now);
+            case MOMOTARO_DANGO -> GadgetUseHandler.momotaroDango(player, data, now);
+            case ADAPTATION_LIGHT -> GadgetUseHandler.adaptationLight(player, data, now);
+            case RESTORATION_LIGHT -> GadgetUseHandler.restorationLight(player, data, now);
+            case BARRIER_BALL -> GadgetUseHandler.barrierBall(player, data, now);
         };
 
         if (success) {

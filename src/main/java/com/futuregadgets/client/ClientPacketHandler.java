@@ -2,6 +2,7 @@ package com.futuregadgets.client;
 
 import com.futuregadgets.network.FeedbackPacket;
 import com.futuregadgets.network.SyncPocketPacket;
+import com.futuregadgets.pocket.BarrierFilter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,14 @@ public final class ClientPacketHandler {
         } else {
             Minecraft.getInstance().setScreen(new PocketScreen());
         }
+    }
+
+    public static void handleOpenBarrierFilter(BarrierFilter filter) {
+        Minecraft.getInstance().setScreen(new BarrierFilterScreen(filter));
+    }
+
+    public static void handleBarrierState(boolean active) {
+        BarrierClientState.setActive(active);
     }
 
     public static void handleFeedback(FeedbackPacket packet) {

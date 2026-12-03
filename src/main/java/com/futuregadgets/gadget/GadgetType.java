@@ -8,7 +8,12 @@ public enum GadgetType {
     BAMBOO_COPTER("bamboo_copter", 0, 0, true),
     AIR_CANNON("air_cannon", 20, 20, false),
     STONE_HAT("stone_hat", 0, 0, true),
-    TIME_CLOTH("time_cloth", 100, 200, false);
+    TIME_CLOTH("time_cloth", 100, 200, false),
+    FLOATING_PILL("floating_pill", 100, 400, false),
+    MOMOTARO_DANGO("momotaro_dango", 50, 100, false),
+    ADAPTATION_LIGHT("adaptation_light", 150, 600, false),
+    RESTORATION_LIGHT("restoration_light", 200, 600, false),
+    BARRIER_BALL("barrier_ball", 150, 0, false);
 
     private final String id;
     private final int energyCost;

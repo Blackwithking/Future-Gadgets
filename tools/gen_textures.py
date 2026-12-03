@@ -119,4 +119,83 @@ rect(img, 7, 11, 8, 11, (255, 220, 70, 255))
 outline(img, 4, 2, 12, 14, (20, 50, 95, 255))
 img.save(os.path.join(OUT, "future_battery.png"))
 
+# Floating Pill: white/cyan capsule with air bubbles.
+img = new()
+rect(img, 5, 3, 10, 12, (210, 245, 255, 255))
+rect(img, 5, 3, 10, 5, (255, 255, 255, 255))
+rect(img, 5, 10, 10, 12, (90, 205, 235, 255))
+rect(img, 5, 8, 10, 9, (125, 220, 245, 255))
+rect(img, 6, 4, 7, 10, (245, 255, 255, 255))
+px(img, 2, 4, (160, 230, 250, 255))
+px(img, 3, 3, (160, 230, 250, 255))
+px(img, 13, 6, (160, 230, 250, 255))
+px(img, 12, 11, (160, 230, 250, 255))
+px(img, 3, 12, (160, 230, 250, 255))
+outline(img, 4, 2, 11, 13, (45, 105, 140, 255))
+img.save(os.path.join(OUT, "floating_pill.png"))
+
+# Momotaro Dango: three dango on a stick.
+img = new()
+rect(img, 7, 5, 8, 14, (170, 125, 70, 255))
+rect(img, 5, 3, 10, 6, (255, 245, 225, 255))
+rect(img, 5, 7, 10, 10, (255, 205, 215, 255))
+rect(img, 5, 11, 10, 14, (255, 245, 225, 255))
+rect(img, 6, 2, 9, 2, (120, 190, 90, 255))
+rect(img, 9, 1, 10, 2, (120, 190, 90, 255))
+px(img, 6, 4, (255, 255, 255, 255))
+px(img, 6, 8, (255, 235, 240, 255))
+px(img, 6, 12, (255, 255, 255, 255))
+outline(img, 4, 2, 11, 15, (95, 70, 35, 255))
+img.save(os.path.join(OUT, "momotaro_dango.png"))
+
+# Adaptation Light: yellow torch with a blue lens.
+img = new()
+rect(img, 2, 6, 10, 10, (235, 190, 65, 255))
+rect(img, 3, 7, 9, 9, (255, 215, 95, 255))
+rect(img, 6, 10, 8, 14, (150, 110, 35, 255))
+rect(img, 11, 5, 14, 11, (85, 150, 220, 255))
+rect(img, 12, 6, 14, 10, (150, 220, 255, 255))
+rect(img, 12, 7, 13, 9, (220, 250, 255, 255))
+px(img, 4, 8, (255, 245, 180, 255))
+outline(img, 2, 5, 14, 11, (65, 55, 35, 255))
+img.save(os.path.join(OUT, "adaptation_light.png"))
+
+# Restoration Light: white/green torch with sparkles.
+img = new()
+rect(img, 2, 6, 10, 10, (225, 235, 225, 255))
+rect(img, 3, 7, 9, 9, (245, 255, 240, 255))
+rect(img, 6, 10, 8, 14, (105, 125, 105, 255))
+rect(img, 11, 5, 14, 11, (70, 165, 120, 255))
+rect(img, 12, 6, 14, 10, (125, 235, 175, 255))
+rect(img, 12, 7, 13, 9, (220, 255, 235, 255))
+px(img, 1, 4, (170, 255, 200, 255))
+px(img, 3, 2, (170, 255, 200, 255))
+px(img, 14, 13, (170, 255, 200, 255))
+px(img, 4, 13, (170, 255, 200, 255))
+outline(img, 2, 5, 14, 11, (45, 80, 60, 255))
+img.save(os.path.join(OUT, "restoration_light.png"))
+
+# Barrier Ball: blue orb with a shield ring.
+img = new()
+for y in range(3, 13):
+    for x in range(3, 13):
+        dx = x - 7.5
+        dy = y - 7.5
+        if dx * dx + dy * dy <= 20:
+            img.putpixel((x, y), (70, 150, 225, 255))
+for y in range(4, 12):
+    for x in range(4, 12):
+        dx = x - 7.5
+        dy = y - 7.5
+        if dx * dx + dy * dy <= 10:
+            img.putpixel((x, y), (135, 215, 255, 255))
+rect(img, 7, 2, 8, 3, (200, 245, 255, 255))
+rect(img, 7, 12, 8, 13, (200, 245, 255, 255))
+rect(img, 2, 7, 3, 8, (200, 245, 255, 255))
+rect(img, 12, 7, 13, 8, (200, 245, 255, 255))
+px(img, 5, 5, (255, 255, 255, 255))
+px(img, 10, 10, (255, 255, 255, 255))
+outline(img, 2, 2, 13, 13, (35, 70, 120, 255))
+img.save(os.path.join(OUT, "barrier_ball.png"))
+
 print("generated:", sorted(os.listdir(OUT)))

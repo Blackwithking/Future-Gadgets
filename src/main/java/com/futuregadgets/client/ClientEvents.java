@@ -2,10 +2,12 @@ package com.futuregadgets.client;
 
 import com.futuregadgets.FutureGadgets;
 import com.futuregadgets.network.ModNetwork;
+import com.futuregadgets.network.RequestBarrierFilterPacket;
 import com.futuregadgets.network.RequestPocketPacket;
 import com.futuregadgets.network.UseSelectedGadgetPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -30,5 +32,20 @@ public final class ClientEvents {
                 ModNetwork.sendToServer(new UseSelectedGadgetPacket());
             }
         }
+        while (ClientSetup.BARRIER_FILTER_KEY.consumeClick()) {
+            if (Minecraft.getInstance().screen == null) {
+                ModNetwork.sendToServer(new RequestBarrierFilterPacket());
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
+        BarrierClientState.setActive(false);
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        BarrierClientState.setActive(false);
     }
 }

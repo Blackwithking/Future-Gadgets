@@ -3,6 +3,7 @@ package com.futuregadgets.network;
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.pocket.PocketData;
 import com.futuregadgets.pocket.PocketHelper;
+import com.futuregadgets.pocket.UtilityStates;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -31,6 +32,10 @@ public record UseSelectedGadgetPacket() {
             GadgetType type = GadgetType.byId(data.getSelectedId());
             if (type == null) {
                 PocketHelper.feedback(player, "message.futuregadgets.no_selected", false);
+                return;
+            }
+            if (type == GadgetType.FLOATING_PILL && player.isShiftKeyDown()) {
+                UtilityStates.removeFloatLayer(player);
                 return;
             }
             PocketHelper.useGadget(player, type);
