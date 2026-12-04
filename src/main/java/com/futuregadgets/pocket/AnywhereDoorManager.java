@@ -154,8 +154,21 @@ public final class AnywhereDoorManager {
                 door.getEnergy(),
                 partner == null ? "" : partner.dimension().toString(),
                 partner == null ? BlockPos.ZERO : partner.pos(),
-                partner != null
+                partner != null,
+                listDimensions(player)
         ));
+    }
+
+    public static List<String> listDimensions(ServerPlayer player) {
+        MinecraftServer server = player.getServer();
+        if (server == null) {
+            return List.of();
+        }
+        List<String> dimensions = new ArrayList<>();
+        for (ServerLevel level : server.getAllLevels()) {
+            dimensions.add(level.dimension().location().toString());
+        }
+        return dimensions;
     }
 
     public static void teleport(ServerPlayer player, AnywhereDoorBlockEntity door) {
@@ -193,31 +206,106 @@ public final class AnywhereDoorManager {
             fail(player, "message.futuregadgets.anywhere_door_invalid");
             return;
         }
+        doTeleport(player, door, targetLevel, partner.pos(), true);
+    }
+
+    public static void teleportTo(ServerPlayer player, AnywhereDoorBlockEntity door,
+                                  String dimension, int x, int y, int z) {
+        if (!door.isOwner(player) && !player.isCreative()) {
+            fail(player, "message.futuregadgets.not_owner");
+            return;
+        }
+        MinecraftServer server = player.getServer();
+        if (server == null) {
+            return;
+        }
+        net.minecraft.resources.ResourceLocation dimensionId =
+                net.minecraft.resources.ResourceLocation.tryParse(dimension);
+        if (dimensionId == null) {
+            fail(player, "message.futuregadgets.anywhere_door_invalid");
+            return;
+        }
+        ServerLevel targetLevel = server.getLevel(
+                net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.core.registries.Registries.DIMENSION, dimensionId));
+        if (targetLevel == null) {
+            fail(player, "message.futuregadgets.anywhere_door_invalid");
+            return;
+        }
+        int minY = targetLevel.getMinBuildHeight();
+        int maxY = targetLevel.getMaxBuildHeight() - 2;
+        int targetY = Math.max(minY, Math.min(maxY, y));
+        BlockPos requested = new BlockPos(x, targetY, z);
+        BlockPos safe = findSafeArrival(targetLevel, requested);
+        doTeleport(player, door, targetLevel, safe, false);
+    }
+
+    private static void doTeleport(ServerPlayer player, AnywhereDoorBlockEntity door,
+                                   ServerLevel targetLevel, BlockPos targetPos, boolean skipCenter) {
+        if (!(player.level() instanceof ServerLevel sourceLevel)) {
+            return;
+        }
         if (!door.spendEnergy(AnywhereDoorBlockEntity.TELEPORT_COST)) {
             fail(player, "message.futuregadgets.anywhere_door_no_energy");
             return;
         }
 
-        clearArrivalArea(targetLevel, partner.pos());
+        clearArrivalArea(targetLevel, targetPos, skipCenter);
         sourceLevel.sendParticles(ParticleTypes.PORTAL,
                 door.getBlockPos().getX() + 0.5D, door.getBlockPos().getY() + 1.0D, door.getBlockPos().getZ() + 0.5D,
                 40, 0.4D, 0.9D, 0.4D, 0.25D);
         targetLevel.sendParticles(ParticleTypes.REVERSE_PORTAL,
-                partner.pos().getX() + 0.5D, partner.pos().getY() + 1.0D, partner.pos().getZ() + 0.5D,
+                targetPos.getX() + 0.5D, targetPos.getY() + 1.0D, targetPos.getZ() + 0.5D,
                 50, 0.45D, 1.0D, 0.45D, 0.2D);
         sourceLevel.playSound(null, door.getBlockPos(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.5F, 1.0F);
-        targetLevel.playSound(null, partner.pos(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.5F, 1.0F);
+        targetLevel.playSound(null, targetPos, SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.5F, 1.0F);
 
         player.stopRiding();
         player.teleportTo(targetLevel,
-                partner.pos().getX() + 0.5D,
-                partner.pos().getY(),
-                partner.pos().getZ() + 0.5D,
+                targetPos.getX() + 0.5D,
+                targetPos.getY(),
+                targetPos.getZ() + 0.5D,
                 player.getYRot(),
                 player.getXRot());
         player.setPortalCooldown(60);
         player.resetFallDistance();
         player.displayClientMessage(Component.translatable("message.futuregadgets.anywhere_door_traveled"), true);
+    }
+
+    private static BlockPos findSafeArrival(ServerLevel level, BlockPos requested) {
+        int minY = level.getMinBuildHeight();
+        int maxY = level.getMaxBuildHeight() - 2;
+        for (int dy = 0; dy <= 4; dy++) {
+            for (int sign : new int[]{1, -1}) {
+                int y = requested.getY() + dy * sign;
+                if (y < minY || y > maxY) {
+                    continue;
+                }
+                for (int dx = 0; dx <= 3; dx++) {
+                    for (int dz = 0; dz <= 3; dz++) {
+                        for (int sx : dx == 0 ? new int[]{0} : new int[]{dx, -dx}) {
+                            for (int sz : dz == 0 ? new int[]{0} : new int[]{dz, -dz}) {
+                                BlockPos candidate = new BlockPos(requested.getX() + sx, y, requested.getZ() + sz);
+                                if (isSafeStand(level, candidate)) {
+                                    return candidate;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return requested;
+    }
+
+    private static boolean isSafeStand(ServerLevel level, BlockPos pos) {
+        BlockState feet = level.getBlockState(pos);
+        BlockState head = level.getBlockState(pos.above());
+        BlockState below = level.getBlockState(pos.below());
+        return feet.isAir() && head.isAir()
+                && !below.isAir()
+                && below.getFluidState().isEmpty()
+                && below.isFaceSturdy(level, pos.below(), Direction.UP);
     }
 
     private static void fail(ServerPlayer player, String messageKey) {
@@ -226,14 +314,15 @@ public final class AnywhereDoorManager {
     }
 
     /**
-     * 出口被方块堵住时，清理传送门周围 3x3x3 的一小片区域。
-     * 跳过传送门自身、方块实体、流体与不可破坏方块，避免误删箱子/基岩。
+     * 出口被方块堵住时，清理周围 3x3x3 的一小片区域。
+     * 跳过方块实体、流体与不可破坏方块，避免误删箱子/基岩。
+     * 配对传送跳过门方块本身；自定义坐标允许清理目标位置。
      */
-    private static void clearArrivalArea(ServerLevel level, BlockPos exit) {
-        BlockPos min = exit.offset(-1, 0, -1);
-        BlockPos max = exit.offset(1, 2, 1);
+    private static void clearArrivalArea(ServerLevel level, BlockPos center, boolean skipCenter) {
+        BlockPos min = center.offset(-1, 0, -1);
+        BlockPos max = center.offset(1, 2, 1);
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
-            if (pos.equals(exit)) {
+            if (skipCenter && pos.equals(center)) {
                 continue;
             }
             BlockState state = level.getBlockState(pos);

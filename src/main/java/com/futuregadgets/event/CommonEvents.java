@@ -5,6 +5,7 @@ import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.network.BarrierStatePacket;
 import com.futuregadgets.network.CloakStatePacket;
 import com.futuregadgets.network.ModNetwork;
+import com.futuregadgets.network.OpenRadarMapPacket;
 import com.futuregadgets.pocket.AnywhereDoorManager;
 import com.futuregadgets.pocket.BambooHorseManager;
 import com.futuregadgets.pocket.BarrierManager;
@@ -327,6 +328,11 @@ public final class CommonEvents {
                     PocketHelper.sync(player);
                     context.getSource().sendSuccess(
                             () -> Component.translatable("message.futuregadgets.unlock_all"), true);
+                    return 1;
+                }))
+                .then(Commands.literal("radar").executes(context -> {
+                    ServerPlayer player = context.getSource().getPlayerOrException();
+                    ModNetwork.sendToPlayer(player, new OpenRadarMapPacket());
                     return 1;
                 })));
     }

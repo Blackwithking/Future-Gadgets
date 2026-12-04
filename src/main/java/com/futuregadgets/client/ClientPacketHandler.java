@@ -3,8 +3,8 @@ package com.futuregadgets.client;
 import com.futuregadgets.network.AdaptationStatePacket;
 import com.futuregadgets.network.FeedbackPacket;
 import com.futuregadgets.network.OpenAnywhereDoorPacket;
+import com.futuregadgets.network.RadarDataPacket;
 import com.futuregadgets.network.SyncPocketPacket;
-import com.futuregadgets.network.TrackingUpdatePacket;
 import com.futuregadgets.pocket.BarrierFilter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -47,8 +47,15 @@ public final class ClientPacketHandler {
         CloakClientState.set(playerId, hidden);
     }
 
-    public static void handleTracking(TrackingUpdatePacket packet) {
-        TrackingClientData.update(packet);
+    public static void handleRadarData(RadarDataPacket packet) {
+        RadarClientData.update(packet.targets());
+        if (Minecraft.getInstance().screen instanceof RadarMapScreen screen) {
+            screen.setTargets(packet.targets());
+        }
+    }
+
+    public static void handleOpenRadarMap() {
+        Minecraft.getInstance().setScreen(new RadarMapScreen());
     }
 
     public static void handleOpenAnywhereDoor(OpenAnywhereDoorPacket packet) {
@@ -57,7 +64,8 @@ public final class ClientPacketHandler {
                 packet.energy(),
                 packet.partnerDimension(),
                 packet.partnerPos(),
-                packet.linked()
+                packet.linked(),
+                packet.dimensions()
         ));
     }
 

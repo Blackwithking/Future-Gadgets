@@ -1,28 +1,51 @@
 package com.futuregadgets.block;
 
+import com.futuregadgets.pocket.PocketHelper;
+import com.futuregadgets.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class CloudBlock extends Block {
     public static final int LIFETIME_TICKS = 400;
+    public static final int DARK_TICKS = 10;
+    public static final BooleanProperty DARK = BooleanProperty.create("dark");
 
     public CloudBlock(Properties properties) {
         super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(DARK, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(DARK);
     }
 
     @Override
@@ -34,11 +57,68 @@ public class CloudBlock extends Block {
     }
 
     @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
+                                 InteractionHand hand, BlockHitResult hit) {
+        ItemStack held = player.getItemInHand(hand);
+        if (state.getValue(DARK) || !held.is(ModItems.FUTURE_BATTERY.get())) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!player.isCreative()) {
+            held.shrink(1);
+        }
+        level.setBlock(pos, state.setValue(DARK, true), 3);
+        level.scheduleTick(pos, this, DARK_TICKS);
+        level.playSound(null, pos, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 0.7F, 1.3F);
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE,
+                    pos.getX() + 0.5D, pos.getY() + 0.6D, pos.getZ() + 0.5D,
+                    20, 0.35D, 0.15D, 0.35D, 0.02D);
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            PocketHelper.feedback(serverPlayer, "message.futuregadgets.cloud_maker_charged", true);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (state.getValue(DARK)) {
+            strikeLightning(level, pos);
+            level.removeBlock(pos, false);
+            return;
+        }
         level.removeBlock(pos, false);
         level.sendParticles(ParticleTypes.CLOUD,
                 pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,
                 8, 0.35D, 0.25D, 0.35D, 0.02D);
+    }
+
+    private static void strikeLightning(ServerLevel level, BlockPos cloudPos) {
+        BlockPos target = null;
+        for (int y = cloudPos.getY() - 1; y >= level.getMinBuildHeight(); y--) {
+            BlockPos candidate = new BlockPos(cloudPos.getX(), y, cloudPos.getZ());
+            BlockState state = level.getBlockState(candidate);
+            if (state.isAir() || state.getBlock() instanceof CloudBlock
+                    || !state.getFluidState().isEmpty()) {
+                continue;
+            }
+            target = candidate;
+            break;
+        }
+        if (target == null) {
+            return;
+        }
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+        if (bolt != null) {
+            bolt.moveTo(target.getX() + 0.5D, target.getY() + 1.0D, target.getZ() + 0.5D);
+            level.addFreshEntity(bolt);
+        }
+        level.sendParticles(ParticleTypes.EXPLOSION,
+                target.getX() + 0.5D, target.getY() + 1.0D, target.getZ() + 0.5D,
+                2, 0.0D, 0.0D, 0.0D, 0.0D);
     }
 
     @Override

@@ -21,7 +21,7 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<BambooHorseEntity>> BAMBOO_HORSE =
             ENTITIES.register("bamboo_horse", () -> EntityType.Builder
                     .of(BambooHorseEntity::new, MobCategory.CREATURE)
-                    .sized(1.4F, 1.6F)
+                    .sized(0.6F, 2.0F)
                     .clientTrackingRange(10)
                     .build(new ResourceLocation(FutureGadgets.MOD_ID, "bamboo_horse").toString()));
 

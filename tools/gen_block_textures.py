@@ -51,20 +51,25 @@ for y in range(0, 32, 6):
 img.save(os.path.join(OUT, "anywhere_door_portal.png"))
 
 # Cloud: fluffy white block with soft alpha.
-img = new()
-for y in range(16):
-    for x in range(16):
-        dx = x - 7.5
-        dy = y - 7.5
-        dist = (dx * dx + dy * dy) ** 0.5
-        if dist < 7.6:
-            alpha = 210 if dist < 5.5 else 150
-            img.putpixel((x, y), (248, 252, 255, alpha))
-        elif dist < 8.4:
-            img.putpixel((x, y), (225, 240, 255, 90))
-for x in range(2, 14):
-    px(img, x, 4, (255, 255, 255, 230))
-    px(img, x, 5, (255, 255, 255, 220))
-img.save(os.path.join(OUT, "cloud.png"))
+def cloud_texture(base, highlight, shadow, path):
+    img = new()
+    for y in range(16):
+        for x in range(16):
+            dx = x - 7.5
+            dy = y - 7.5
+            dist = (dx * dx + dy * dy) ** 0.5
+            if dist < 7.6:
+                alpha = 210 if dist < 5.5 else 150
+                img.putpixel((x, y), (base[0], base[1], base[2], alpha))
+            elif dist < 8.4:
+                img.putpixel((x, y), (shadow[0], shadow[1], shadow[2], 90))
+    for x in range(2, 14):
+        px(img, x, 4, (highlight[0], highlight[1], highlight[2], 230))
+        px(img, x, 5, (highlight[0], highlight[1], highlight[2], 220))
+    img.save(os.path.join(OUT, path))
+
+
+cloud_texture((248, 252, 255), (255, 255, 255), (225, 240, 255), "cloud.png")
+cloud_texture((95, 105, 125), (145, 155, 175), (65, 72, 88), "cloud_dark.png")
 
 print("generated:", sorted(os.listdir(OUT)))

@@ -5,6 +5,7 @@ import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.item.FourDimensionalPocketItem;
 import com.futuregadgets.item.FutureBatteryItem;
 import com.futuregadgets.item.GadgetItem;
+import com.futuregadgets.item.RadarMapItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -100,6 +101,11 @@ public final class ModItems {
             () -> new GadgetItem(GadgetType.CLOUD_MAKER, new Item.Properties().stacksTo(1))
     );
 
+    public static final RegistryObject<Item> RADAR_MAP = ITEMS.register(
+            "radar_map",
+            () -> new RadarMapItem(new Item.Properties().stacksTo(1))
+    );
+
     public static final RegistryObject<Item> FUTURE_BATTERY = ITEMS.register(
             "future_battery",
             () -> new FutureBatteryItem(new Item.Properties())
@@ -132,6 +138,7 @@ public final class ModItems {
                 for (GadgetType type : GadgetType.values()) {
                     output.accept(itemFor(type));
                 }
+                output.accept(RADAR_MAP.get());
                 output.accept(FUTURE_BATTERY.get());
             })
             .build());

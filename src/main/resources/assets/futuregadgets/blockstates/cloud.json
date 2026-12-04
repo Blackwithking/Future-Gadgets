@@ -1,5 +1,6 @@
 {
   "variants": {
-    "": {"model": "futuregadgets:block/cloud"}
+    "dark=false": {"model": "futuregadgets:block/cloud"},
+    "dark=true": {"model": "futuregadgets:block/cloud_dark"}
   }
 }

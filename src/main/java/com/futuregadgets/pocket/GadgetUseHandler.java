@@ -372,7 +372,13 @@ public final class GadgetUseHandler {
             PocketHelper.feedback(player, "message.futuregadgets.no_energy", false);
             return false;
         }
-        TrackingManager.mark(player, target, now);
+        int count = TrackingManager.mark(player, target, now);
+        if (count < 0) {
+            PocketHelper.feedback(player, "message.futuregadgets.tracking_badge_fail", false);
+            return false;
+        }
+        player.displayClientMessage(
+                Component.translatable("message.futuregadgets.tracking_badge_marked", count), true);
         if (!creative) {
             data.setCooldown(GadgetType.TRACKING_BADGE, now + GadgetType.TRACKING_BADGE.cooldownTicks());
         }
@@ -381,12 +387,12 @@ public final class GadgetUseHandler {
 
     public static boolean cloudMaker(ServerPlayer player, PocketData data, long now) {
         ServerLevel level = player.serverLevel();
-        HitResult hit = player.pick(10.0D, 1.0F, false);
+        HitResult hit = player.pick(5.0D, 1.0F, false);
         BlockPos center;
         if (hit instanceof BlockHitResult blockHit) {
             center = blockHit.getBlockPos().relative(blockHit.getDirection());
         } else {
-            center = player.blockPosition().relative(player.getDirection(), 3).above();
+            center = player.blockPosition().relative(player.getDirection(), 1);
         }
 
         if (CloudBlock.countPlaceable(level, center) <= 0) {

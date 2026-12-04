@@ -8,7 +8,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "7";
+    private static final String PROTOCOL = "8";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(FutureGadgets.MOD_ID, "main"),
             () -> PROTOCOL,
@@ -47,12 +47,18 @@ public final class ModNetwork {
                 RequestBarrierFilterPacket::encode, RequestBarrierFilterPacket::decode, RequestBarrierFilterPacket::handle);
         CHANNEL.registerMessage(id++, CloakStatePacket.class,
                 CloakStatePacket::encode, CloakStatePacket::decode, CloakStatePacket::handle);
-        CHANNEL.registerMessage(id++, TrackingUpdatePacket.class,
-                TrackingUpdatePacket::encode, TrackingUpdatePacket::decode, TrackingUpdatePacket::handle);
         CHANNEL.registerMessage(id++, OpenAnywhereDoorPacket.class,
                 OpenAnywhereDoorPacket::encode, OpenAnywhereDoorPacket::decode, OpenAnywhereDoorPacket::handle);
         CHANNEL.registerMessage(id++, DoorTeleportPacket.class,
                 DoorTeleportPacket::encode, DoorTeleportPacket::decode, DoorTeleportPacket::handle);
+        CHANNEL.registerMessage(id++, DoorTeleportToPacket.class,
+                DoorTeleportToPacket::encode, DoorTeleportToPacket::decode, DoorTeleportToPacket::handle);
+        CHANNEL.registerMessage(id++, OpenRadarMapPacket.class,
+                OpenRadarMapPacket::encode, OpenRadarMapPacket::decode, OpenRadarMapPacket::handle);
+        CHANNEL.registerMessage(id++, RequestRadarPacket.class,
+                RequestRadarPacket::encode, RequestRadarPacket::decode, RequestRadarPacket::handle);
+        CHANNEL.registerMessage(id++, RadarDataPacket.class,
+                RadarDataPacket::encode, RadarDataPacket::decode, RadarDataPacket::handle);
     }
 
     public static <T> void sendToPlayer(ServerPlayer player, T packet) {

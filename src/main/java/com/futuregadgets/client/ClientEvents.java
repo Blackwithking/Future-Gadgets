@@ -58,7 +58,7 @@ public final class ClientEvents {
         BarrierClientState.clear();
         AdaptationClientState.setActive(false);
         CloakClientState.clear();
-        TrackingClientData.clear();
+        RadarClientData.clear();
     }
 
     @SubscribeEvent
@@ -66,6 +66,6 @@ public final class ClientEvents {
         BarrierClientState.clear();
         AdaptationClientState.setActive(false);
         CloakClientState.clear();
-        TrackingClientData.clear();
+        RadarClientData.clear();
     }
 }

@@ -212,19 +212,19 @@ rect(img, 3, 14, 12, 15, (150, 70, 105, 255))
 outline(img, 2, 1, 13, 15, (90, 40, 70, 255))
 img.save(os.path.join(OUT, "anywhere_door.png"))
 
-# Bamboo Horse: green horse head with bamboo stripes.
+# Bamboo Horse: a standing bamboo stalk with leaves.
 img = new()
-rect(img, 3, 6, 11, 12, (120, 165, 70, 255))
-rect(img, 8, 2, 12, 7, (140, 185, 80, 255))
-rect(img, 10, 1, 13, 3, (155, 200, 90, 255))
-rect(img, 11, 4, 13, 5, (90, 125, 50, 255))
-rect(img, 4, 12, 5, 15, (95, 135, 55, 255))
-rect(img, 9, 12, 10, 15, (95, 135, 55, 255))
-rect(img, 2, 7, 3, 9, (85, 60, 35, 255))
-px(img, 11, 3, (30, 30, 25, 255))
-px(img, 9, 8, (180, 215, 110, 255))
-px(img, 7, 9, (180, 215, 110, 255))
-px(img, 5, 10, (180, 215, 110, 255))
+rect(img, 7, 2, 8, 15, (120, 170, 70, 255))
+rect(img, 6, 3, 6, 14, (90, 135, 50, 255))
+rect(img, 9, 4, 9, 13, (90, 135, 50, 255))
+for y in range(4, 15, 4):
+    rect(img, 6, y, 9, y, (70, 105, 40, 255))
+rect(img, 2, 3, 5, 4, (100, 160, 60, 255))
+rect(img, 3, 2, 4, 2, (130, 190, 80, 255))
+rect(img, 10, 5, 13, 6, (100, 160, 60, 255))
+rect(img, 11, 4, 12, 4, (130, 190, 80, 255))
+rect(img, 5, 8, 6, 9, (100, 160, 60, 255))
+px(img, 7, 2, (180, 220, 110, 255))
 outline(img, 2, 1, 13, 15, (45, 65, 30, 255))
 img.save(os.path.join(OUT, "bamboo_horse.png"))
 
@@ -274,6 +274,19 @@ px(img, 4, 3, (255, 255, 255, 255))
 px(img, 11, 4, (255, 255, 255, 255))
 outline(img, 2, 2, 13, 13, (70, 95, 120, 255))
 img.save(os.path.join(OUT, "cloud_maker.png"))
+
+# Radar Map: parchment map with grid lines and colored target blips.
+img = new()
+rect(img, 1, 1, 14, 14, (225, 205, 155, 255))
+rect(img, 2, 2, 13, 13, (240, 225, 185, 255))
+for i in range(3, 13, 4):
+    rect(img, i, 2, i, 13, (205, 185, 140, 255))
+    rect(img, 2, i, 13, i, (205, 185, 140, 255))
+rect(img, 6, 6, 7, 7, (200, 60, 60, 255))
+rect(img, 10, 4, 10, 4, (60, 160, 200, 255))
+rect(img, 4, 10, 4, 10, (220, 180, 50, 255))
+outline(img, 1, 1, 14, 14, (110, 85, 45, 255))
+img.save(os.path.join(OUT, "radar_map.png"))
 
 print("generated:", sorted(os.listdir(OUT)))
 

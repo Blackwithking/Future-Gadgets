@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PGP",
+    "GCG",
+    "PRP"
+  ],
+  "key": {
+    "P": {"item": "minecraft:paper"},
+    "G": {"item": "minecraft:gold_ingot"},
+    "C": {"item": "minecraft:compass"},
+    "R": {"item": "minecraft:redstone"}
+  },
+  "result": {
+    "item": "futuregadgets:radar_map"
+  }
+}
