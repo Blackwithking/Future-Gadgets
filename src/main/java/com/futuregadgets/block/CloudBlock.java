@@ -85,6 +85,10 @@ public class CloudBlock extends Block {
             held.shrink(1);
         }
         level.setBlock(pos, state.setValue(DARK, true), 3);
+        // onPlace 已经为该位置调度过寿命 tick（400 tick），而 LevelChunkTicks 按
+        // (pos, type) 去重：再调度 5 tick 的劈雷 tick 会被直接丢弃，导致只响雷声不劈雷。
+        // 先用 clearArea 取消已有的寿命 tick，再调度 DARK_TICKS，保证充能后必定落雷。
+        serverLevel.getBlockTicks().clearArea(new net.minecraft.world.level.levelgen.structure.BoundingBox(pos));
         level.scheduleTick(pos, this, DARK_TICKS);
         level.playSound(null, pos, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 0.7F, 1.3F);
         serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE,
