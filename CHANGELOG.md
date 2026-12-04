@@ -27,6 +27,7 @@
 - 专用服务器启动成功：`Done (1.697s)!`，无注册/方块实体/实体加载错误。
 - RCON 实测：`setblock futuregadgets:anywhere_door`、`setblock futuregadgets:cloud`、`summon futuregadgets:bamboo_horse` 均成功；门方块实体 NBT 为 `{Energy:4000,...}`。
 - 客户端启动到主菜单，无缺失模型/贴图错误。
+- 客户端实际进服渲染测试：生成竹马、放置任意门和云朵方块，客户端无渲染异常/缺失贴图。
 - 实机测试项见 `TEST_PLAN_0.3.0.md`。
 
 ## 0.2.5 — 2026-12-03
