@@ -15,8 +15,9 @@ import java.util.List;
 import java.util.Optional;
 
 public class PocketScreen extends Screen {
-    private static final int PANEL_WIDTH = 220;
+    private static final int PANEL_WIDTH = 264;
     private static final int PANEL_HEIGHT = 236;
+    private static final int COLUMNS = 5;
     private static final int CELL_WIDTH = 48;
     private static final int CELL_HEIGHT = 38;
 
@@ -60,8 +61,8 @@ public class PocketScreen extends Screen {
         GadgetType[] types = GadgetType.values();
         for (int i = 0; i < types.length; i++) {
             GadgetType type = types[i];
-            int x = gridX + (i % 4) * CELL_WIDTH;
-            int y = gridY + (i / 4) * CELL_HEIGHT;
+            int x = gridX + (i % COLUMNS) * CELL_WIDTH;
+            int y = gridY + (i / COLUMNS) * CELL_HEIGHT;
             boolean unlocked = PocketClientData.isUnlocked(type);
             boolean favorite = PocketClientData.isFavorite(type);
             boolean active = PocketClientData.isActive(type);
@@ -161,8 +162,8 @@ public class PocketScreen extends Screen {
         int gridX = this.left + 14;
         int gridY = this.top + 56;
         for (int i = 0; i < GadgetType.values().length; i++) {
-            int x = gridX + (i % 4) * CELL_WIDTH;
-            int y = gridY + (i / 4) * CELL_HEIGHT;
+            int x = gridX + (i % COLUMNS) * CELL_WIDTH;
+            int y = gridY + (i / COLUMNS) * CELL_HEIGHT;
             if (mouseX >= x && mouseX < x + 40 && mouseY >= y && mouseY < y + 34) {
                 return i;
             }

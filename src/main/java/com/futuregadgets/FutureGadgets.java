@@ -1,6 +1,9 @@
 package com.futuregadgets;
 
 import com.futuregadgets.network.ModNetwork;
+import com.futuregadgets.registry.ModBlockEntities;
+import com.futuregadgets.registry.ModBlocks;
+import com.futuregadgets.registry.ModEntities;
 import com.futuregadgets.registry.ModItems;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -18,6 +21,9 @@ public final class FutureGadgets {
     public FutureGadgets() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.register(modBus);
+        ModBlocks.register(modBus);
+        ModBlockEntities.register(modBus);
+        ModEntities.register(modBus);
         ModNetwork.register();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         LOGGER.info("Future Gadgets loading");

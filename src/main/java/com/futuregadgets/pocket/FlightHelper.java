@@ -47,7 +47,7 @@ public final class FlightHelper {
     }
 
     private static void deactivate(ServerPlayer player, PocketData data, boolean slowFall) {
-        data.clearActiveHead();
+        data.clearActive(GadgetType.BAMBOO_COPTER);
         PocketHelper.save(player, data);
         PocketHelper.sync(player);
         revoke(player);

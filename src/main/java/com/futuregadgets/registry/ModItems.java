@@ -75,6 +75,31 @@ public final class ModItems {
             () -> new GadgetItem(GadgetType.BARRIER_BALL, new Item.Properties().stacksTo(1))
     );
 
+    public static final RegistryObject<Item> ANYWHERE_DOOR = ITEMS.register(
+            "anywhere_door",
+            () -> new GadgetItem(GadgetType.ANYWHERE_DOOR, new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> BAMBOO_HORSE = ITEMS.register(
+            "bamboo_horse",
+            () -> new GadgetItem(GadgetType.BAMBOO_HORSE, new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> INVISIBILITY_CLOAK = ITEMS.register(
+            "invisibility_cloak",
+            () -> new GadgetItem(GadgetType.INVISIBILITY_CLOAK, new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> TRACKING_BADGE = ITEMS.register(
+            "tracking_badge",
+            () -> new GadgetItem(GadgetType.TRACKING_BADGE, new Item.Properties().stacksTo(1))
+    );
+
+    public static final RegistryObject<Item> CLOUD_MAKER = ITEMS.register(
+            "cloud_maker",
+            () -> new GadgetItem(GadgetType.CLOUD_MAKER, new Item.Properties().stacksTo(1))
+    );
+
     public static final RegistryObject<Item> FUTURE_BATTERY = ITEMS.register(
             "future_battery",
             () -> new FutureBatteryItem(new Item.Properties())
@@ -92,6 +117,11 @@ public final class ModItems {
         BY_TYPE.put(GadgetType.ADAPTATION_LIGHT, ADAPTATION_LIGHT);
         BY_TYPE.put(GadgetType.RESTORATION_LIGHT, RESTORATION_LIGHT);
         BY_TYPE.put(GadgetType.BARRIER_BALL, BARRIER_BALL);
+        BY_TYPE.put(GadgetType.ANYWHERE_DOOR, ANYWHERE_DOOR);
+        BY_TYPE.put(GadgetType.BAMBOO_HORSE, BAMBOO_HORSE);
+        BY_TYPE.put(GadgetType.INVISIBILITY_CLOAK, INVISIBILITY_CLOAK);
+        BY_TYPE.put(GadgetType.TRACKING_BADGE, TRACKING_BADGE);
+        BY_TYPE.put(GadgetType.CLOUD_MAKER, CLOUD_MAKER);
     }
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()

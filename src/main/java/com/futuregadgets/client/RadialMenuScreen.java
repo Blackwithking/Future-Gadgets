@@ -13,7 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RadialMenuScreen extends Screen {
-    private static final double RADIUS = 72.0D;
+    private static final double SINGLE_RADIUS = 76.0D;
+    private static final double OUTER_RADIUS = 94.0D;
+    private static final double INNER_RADIUS = 56.0D;
     private final List<GadgetType> favorites = new ArrayList<>();
     private GadgetType hovered;
 
@@ -43,11 +45,23 @@ public class RadialMenuScreen extends Screen {
                     Component.translatable("gui.futuregadgets.radial.empty"),
                     centerX, centerY - 4, 0xFFFFFFFF);
         } else {
+            boolean twoRings = this.favorites.size() > 8;
             for (int i = 0; i < this.favorites.size(); i++) {
                 GadgetType type = this.favorites.get(i);
-                double angle = -Math.PI / 2.0D + (Math.PI * 2.0D * i / this.favorites.size());
-                int x = (int) (centerX + Math.cos(angle) * RADIUS);
-                int y = (int) (centerY + Math.sin(angle) * RADIUS);
+                double angle;
+                double radius;
+                if (twoRings) {
+                    int ring = i % 2;
+                    int ringIndex = i / 2;
+                    int ringCount = (this.favorites.size() - ring + 1) / 2;
+                    radius = ring == 0 ? OUTER_RADIUS : INNER_RADIUS;
+                    angle = -Math.PI / 2.0D + (Math.PI * 2.0D * ringIndex / ringCount);
+                } else {
+                    radius = SINGLE_RADIUS;
+                    angle = -Math.PI / 2.0D + (Math.PI * 2.0D * i / this.favorites.size());
+                }
+                int x = (int) (centerX + Math.cos(angle) * radius);
+                int y = (int) (centerY + Math.sin(angle) * radius);
                 boolean isHovered = Math.abs(mouseX - x) < 20 && Math.abs(mouseY - y) < 20;
                 if (isHovered) {
                     this.hovered = type;

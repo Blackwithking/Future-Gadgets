@@ -20,7 +20,7 @@ public record SyncPocketPacket(
         List<String> unlocked,
         List<String> favorites,
         Map<String, Long> cooldowns,
-        String activeHead,
+        List<String> active,
         String selected
 ) {
     public static SyncPocketPacket from(PocketData data, long gameTime) {
@@ -30,7 +30,7 @@ public record SyncPocketPacket(
                 new ArrayList<>(data.getUnlocked()),
                 new ArrayList<>(data.getFavorites()),
                 new HashMap<>(data.getCooldowns()),
-                data.getActiveHeadId(),
+                new ArrayList<>(data.getActive()),
                 data.getSelectedId()
         );
     }
@@ -55,7 +55,11 @@ public record SyncPocketPacket(
             buf.writeVarLong(entry.getValue());
         }
 
-        buf.writeUtf(this.activeHead);
+        buf.writeVarInt(this.active.size());
+        for (String value : this.active) {
+            buf.writeUtf(value);
+        }
+
         buf.writeUtf(this.selected);
     }
 
@@ -81,9 +85,14 @@ public record SyncPocketPacket(
             cooldowns.put(buf.readUtf(), buf.readVarLong());
         }
 
-        String activeHead = buf.readUtf();
+        int activeSize = buf.readVarInt();
+        List<String> active = new ArrayList<>(activeSize);
+        for (int i = 0; i < activeSize; i++) {
+            active.add(buf.readUtf());
+        }
+
         String selected = buf.readUtf();
-        return new SyncPocketPacket(energy, capacity, unlocked, favorites, cooldowns, activeHead, selected);
+        return new SyncPocketPacket(energy, capacity, unlocked, favorites, cooldowns, active, selected);
     }
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {

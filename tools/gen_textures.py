@@ -198,4 +198,82 @@ px(img, 10, 10, (255, 255, 255, 255))
 outline(img, 2, 2, 13, 13, (35, 70, 120, 255))
 img.save(os.path.join(OUT, "barrier_ball.png"))
 
+# Anywhere Door: pink frame with a light portal.
+img = new()
+rect(img, 2, 1, 4, 14, (225, 115, 165, 255))
+rect(img, 11, 1, 13, 14, (225, 115, 165, 255))
+rect(img, 2, 1, 13, 3, (245, 150, 195, 255))
+rect(img, 5, 3, 10, 12, (210, 240, 255, 255))
+rect(img, 6, 4, 9, 11, (245, 250, 255, 255))
+px(img, 6, 5, (255, 200, 230, 255))
+px(img, 9, 8, (255, 200, 230, 255))
+px(img, 7, 10, (255, 200, 230, 255))
+rect(img, 3, 14, 12, 15, (150, 70, 105, 255))
+outline(img, 2, 1, 13, 15, (90, 40, 70, 255))
+img.save(os.path.join(OUT, "anywhere_door.png"))
+
+# Bamboo Horse: green horse head with bamboo stripes.
+img = new()
+rect(img, 3, 6, 11, 12, (120, 165, 70, 255))
+rect(img, 8, 2, 12, 7, (140, 185, 80, 255))
+rect(img, 10, 1, 13, 3, (155, 200, 90, 255))
+rect(img, 11, 4, 13, 5, (90, 125, 50, 255))
+rect(img, 4, 12, 5, 15, (95, 135, 55, 255))
+rect(img, 9, 12, 10, 15, (95, 135, 55, 255))
+rect(img, 2, 7, 3, 9, (85, 60, 35, 255))
+px(img, 11, 3, (30, 30, 25, 255))
+px(img, 9, 8, (180, 215, 110, 255))
+px(img, 7, 9, (180, 215, 110, 255))
+px(img, 5, 10, (180, 215, 110, 255))
+outline(img, 2, 1, 13, 15, (45, 65, 30, 255))
+img.save(os.path.join(OUT, "bamboo_horse.png"))
+
+# Invisibility Cloak: pale blue hood and cloak with a sparkle.
+img = new()
+for y in range(3, 14):
+    half = 3 if y < 8 else 6
+    rect(img, 8 - half, y, 7 + half, y, (185, 205, 225, 255))
+rect(img, 5, 3, 10, 4, (220, 235, 250, 255))
+rect(img, 6, 5, 9, 7, (70, 85, 105, 255))
+rect(img, 7, 6, 8, 7, (240, 250, 255, 255))
+px(img, 3, 4, (255, 255, 255, 255))
+px(img, 12, 7, (255, 255, 255, 255))
+px(img, 4, 12, (255, 255, 255, 255))
+outline(img, 1, 3, 14, 14, (75, 95, 120, 255))
+img.save(os.path.join(OUT, "invisibility_cloak.png"))
+
+# Tracking Badge: gold badge with a red target dot.
+img = new()
+for y in range(2, 14):
+    for x in range(3, 13):
+        dx = x - 7.5
+        dy = y - 7.5
+        if dx * dx + dy * dy <= 26:
+            px(img, x, y, (225, 185, 65, 255))
+rect(img, 6, 4, 9, 4, (255, 225, 120, 255))
+rect(img, 7, 7, 8, 8, (200, 55, 55, 255))
+rect(img, 6, 9, 9, 9, (150, 40, 40, 255))
+px(img, 7, 6, (255, 245, 220, 255))
+px(img, 10, 10, (255, 245, 220, 255))
+outline(img, 2, 2, 13, 13, (110, 80, 25, 255))
+img.save(os.path.join(OUT, "tracking_badge.png"))
+
+# Cloud Maker: white cloud above a small blue gadget.
+img = new()
+for y in range(2, 8):
+    for x in range(2, 14):
+        dx = x - 7.5
+        dy = y - 4.5
+        if dx * dx / 24.0 + dy * dy / 7.0 <= 1.0:
+            px(img, x, y, (235, 245, 255, 255))
+rect(img, 3, 6, 12, 7, (200, 220, 240, 255))
+rect(img, 5, 9, 10, 13, (85, 130, 165, 255))
+rect(img, 6, 10, 9, 12, (130, 195, 230, 255))
+rect(img, 7, 8, 8, 9, (210, 230, 245, 255))
+px(img, 4, 3, (255, 255, 255, 255))
+px(img, 11, 4, (255, 255, 255, 255))
+outline(img, 2, 2, 13, 13, (70, 95, 120, 255))
+img.save(os.path.join(OUT, "cloud_maker.png"))
+
 print("generated:", sorted(os.listdir(OUT)))
+

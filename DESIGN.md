@@ -167,6 +167,8 @@ common 层定义 `PocketData`、`DoorData`、`DestinationCardData` 三个不可�
 
 ### 3.2 任意门（Anywhere Door）
 
+> 0.3.0 变更：不再使用目的地卡片。现在放两扇门自动配对，走进去传送；出口被堵时清理 3×3×3 小片区域；拆一扇两边一起消失。以下目的地卡片/门 GUI 能量细节为早期设计，实际以 `GADGETS.md` 和代码为准。
+
 - **ID**：`anywhere_door`（物品）、`anywhere_door_block`（方块）
 - **等级**：`UTILITY`
 - **获取**：合成。

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " W ",
+    "WMW",
+    " A "
+  ],
+  "key": {
+    "W": {"item": "minecraft:white_wool"},
+    "M": {"item": "minecraft:phantom_membrane"},
+    "A": {"item": "minecraft:amethyst_shard"}
+  },
+  "result": {
+    "item": "futuregadgets:invisibility_cloak"
+  }
+}

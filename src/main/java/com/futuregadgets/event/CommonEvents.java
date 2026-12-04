@@ -3,12 +3,17 @@ package com.futuregadgets.event;
 import com.futuregadgets.FutureGadgets;
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.network.BarrierStatePacket;
+import com.futuregadgets.network.CloakStatePacket;
 import com.futuregadgets.network.ModNetwork;
+import com.futuregadgets.pocket.AnywhereDoorManager;
+import com.futuregadgets.pocket.BambooHorseManager;
 import com.futuregadgets.pocket.BarrierManager;
 import com.futuregadgets.pocket.CharmedMobs;
+import com.futuregadgets.pocket.CloakManager;
 import com.futuregadgets.pocket.FlightHelper;
 import com.futuregadgets.pocket.PocketData;
 import com.futuregadgets.pocket.PocketHelper;
+import com.futuregadgets.pocket.TrackingManager;
 import com.futuregadgets.pocket.UtilityStates;
 import com.futuregadgets.registry.ModItems;
 import net.minecraft.commands.Commands;
@@ -70,15 +75,21 @@ public final class CommonEvents {
         UtilityStates.tickFloat(player, now);
         UtilityStates.tickAdaptation(player, now);
         BarrierManager.tick(player);
+        TrackingManager.tick(player, now);
 
         if (player.tickCount % 20 == 0) {
-            CharmedMobs.tick(player);
             PocketData data = PocketHelper.getData(player);
+            if (data != null) {
+                CloakManager.tick(player, data, now);
+            } else {
+                CloakManager.clearIfCloaked(player);
+            }
+            CharmedMobs.tick(player);
             if (data != null && data.isActive(GadgetType.STONE_HAT)) {
                 boolean active = true;
                 if (!player.isCreative() && !player.isSpectator()) {
                     if (!data.spendEnergy(5)) {
-                        data.clearActiveHead();
+                        data.clearActive(GadgetType.STONE_HAT);
                         PocketHelper.save(player, data);
                         PocketHelper.sync(player);
                         PocketHelper.feedback(player, "message.futuregadgets.stone_empty", false);
@@ -122,6 +133,10 @@ public final class CommonEvents {
         if (isBoss(mob) || isProvoked(player, mob)) {
             return;
         }
+        if (player instanceof ServerPlayer serverPlayer && CloakManager.isHidden(serverPlayer)) {
+            event.setCanceled(true);
+            return;
+        }
 
         PocketData data = PocketHelper.getData(player);
         if (data == null || !data.isActive(GadgetType.STONE_HAT)) {
@@ -135,6 +150,9 @@ public final class CommonEvents {
 
     @SubscribeEvent
     public static void onAttack(AttackEntityEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CloakManager.reveal(player);
+        }
         if (event.getEntity() instanceof ServerPlayer player && event.getTarget() instanceof Mob mob) {
             PROVOKED_UNTIL.computeIfAbsent(player.getUUID(), key -> new HashMap<>())
                     .put(mob.getUUID(), player.level().getGameTime() + 200L);
@@ -150,6 +168,9 @@ public final class CommonEvents {
             player.setRemainingFireTicks(0);
             event.setCanceled(true);
             return;
+        }
+        if (event.getEntity() instanceof ServerPlayer hurtPlayer) {
+            CloakManager.reveal(hurtPlayer);
         }
 
         var source = event.getSource().getEntity();
@@ -275,9 +296,11 @@ public final class CommonEvents {
     @SubscribeEvent
     public static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getEntity() instanceof ServerPlayer viewer
-                && event.getTarget() instanceof ServerPlayer target
-                && BarrierManager.isActive(target)) {
-            ModNetwork.sendToPlayer(viewer, new BarrierStatePacket(target.getUUID(), true));
+                && event.getTarget() instanceof ServerPlayer target) {
+            if (BarrierManager.isActive(target)) {
+                ModNetwork.sendToPlayer(viewer, new BarrierStatePacket(target.getUUID(), true));
+            }
+            ModNetwork.sendToPlayer(viewer, new CloakStatePacket(target.getUUID(), CloakManager.isHidden(target)));
         }
     }
 
@@ -362,13 +385,13 @@ public final class CommonEvents {
         }
     }
 
-    private static boolean isBoss(Mob mob) {
+    public static boolean isBoss(Mob mob) {
         return mob.getType() == EntityType.ENDER_DRAGON
                 || mob.getType() == EntityType.WITHER
                 || mob.getType() == EntityType.WARDEN;
     }
 
-    private static boolean isProvoked(Player player, Mob mob) {
+    public static boolean isProvoked(Player player, Mob mob) {
         Map<UUID, Long> provoked = PROVOKED_UNTIL.get(player.getUUID());
         if (provoked == null) {
             return false;
@@ -389,6 +412,8 @@ public final class CommonEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             FlightHelper.revoke(player);
             UtilityStates.clear(player);
+            CloakManager.clear(player);
+            TrackingManager.clear(player.getUUID());
             BarrierManager.clear(player.getUUID());
             CharmedMobs.clear(player.getUUID());
         }
@@ -402,8 +427,14 @@ public final class CommonEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             FlightHelper.revoke(player);
             UtilityStates.clear(player);
+            CloakManager.clear(player);
+            TrackingManager.clear(player.getUUID());
             BarrierManager.clear(player.getUUID());
             CharmedMobs.clear(player.getUUID());
+            if (event.getOriginal() instanceof ServerPlayer original) {
+                AnywhereDoorManager.copyRefs(original, player);
+                BambooHorseManager.copyRefs(original, player);
+            }
         }
     }
 
@@ -412,6 +443,8 @@ public final class CommonEvents {
         PROVOKED_UNTIL.clear();
         FlightHelper.clearAll();
         UtilityStates.clearAll();
+        CloakManager.clearAll();
+        TrackingManager.clearAll();
         BarrierManager.clearAll();
         CharmedMobs.clearAll();
     }

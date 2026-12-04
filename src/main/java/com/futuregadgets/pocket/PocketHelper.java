@@ -142,9 +142,17 @@ public final class PocketHelper {
             case ADAPTATION_LIGHT -> GadgetUseHandler.adaptationLight(player, data, now);
             case RESTORATION_LIGHT -> GadgetUseHandler.restorationLight(player, data, now);
             case BARRIER_BALL -> GadgetUseHandler.barrierBall(player, data, now);
+            case ANYWHERE_DOOR -> GadgetUseHandler.anywhereDoor(player, data, now);
+            case BAMBOO_HORSE -> GadgetUseHandler.bambooHorse(player, data, now);
+            case INVISIBILITY_CLOAK -> GadgetUseHandler.invisibilityCloak(player, data);
+            case TRACKING_BADGE -> GadgetUseHandler.trackingBadge(player, data, now);
+            case CLOUD_MAKER -> GadgetUseHandler.cloudMaker(player, data, now);
         };
 
         if (success) {
+            if (type != GadgetType.INVISIBILITY_CLOAK) {
+                CloakManager.reveal(player);
+            }
             data.setSelected(type);
             data.save(pocket);
             sync(player);

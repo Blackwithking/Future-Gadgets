@@ -57,11 +57,15 @@ public final class ClientEvents {
     public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
         BarrierClientState.clear();
         AdaptationClientState.setActive(false);
+        CloakClientState.clear();
+        TrackingClientData.clear();
     }
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         BarrierClientState.clear();
         AdaptationClientState.setActive(false);
+        CloakClientState.clear();
+        TrackingClientData.clear();
     }
 }

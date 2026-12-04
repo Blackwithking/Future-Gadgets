@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "B B",
+    "BSB",
+    "L L"
+  ],
+  "key": {
+    "B": {"item": "minecraft:bamboo"},
+    "S": {"item": "minecraft:saddle"},
+    "L": {"item": "minecraft:leather"}
+  },
+  "result": {
+    "item": "futuregadgets:bamboo_horse"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "textures": {
+    "particle": "futuregadgets:block/anywhere_door_frame",
+    "frame": "futuregadgets:block/anywhere_door_frame",
+    "portal": "futuregadgets:block/anywhere_door_portal"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 7],
+      "to": [2, 30, 9],
+      "faces": {
+        "north": {"uv": [0, 0, 2, 30], "texture": "#frame"},
+        "south": {"uv": [0, 0, 2, 30], "texture": "#frame"},
+        "east": {"uv": [0, 0, 2, 30], "texture": "#frame"},
+        "west": {"uv": [0, 0, 2, 30], "texture": "#frame"},
+        "up": {"uv": [0, 0, 2, 2], "texture": "#frame"},
+        "down": {"uv": [0, 0, 2, 2], "texture": "#frame"}
+      }
+    },
+    {
+      "from": [14, 0, 7],
+      "to": [16, 30, 9],
+      "faces": {
+        "north": {"uv": [14, 0, 16, 30], "texture": "#frame"},
+        "south": {"uv": [14, 0, 16, 30], "texture": "#frame"},
+        "east": {"uv": [0, 0, 2, 30], "texture": "#frame"},
+        "west": {"uv": [0, 0, 2, 30], "texture": "#frame"},
+        "up": {"uv": [14, 0, 16, 2], "texture": "#frame"},
+        "down": {"uv": [14, 0, 16, 2], "texture": "#frame"}
+      }
+    },
+    {
+      "from": [0, 30, 7],
+      "to": [16, 32, 9],
+      "faces": {
+        "north": {"uv": [0, 30, 16, 32], "texture": "#frame"},
+        "south": {"uv": [0, 30, 16, 32], "texture": "#frame"},
+        "east": {"uv": [0, 30, 2, 32], "texture": "#frame"},
+        "west": {"uv": [14, 30, 16, 32], "texture": "#frame"},
+        "up": {"uv": [0, 0, 16, 2], "texture": "#frame"},
+        "down": {"uv": [0, 0, 16, 2], "texture": "#frame"}
+      }
+    },
+    {
+      "from": [2, 0, 7.5],
+      "to": [14, 30, 8.5],
+      "faces": {
+        "north": {"uv": [0, 0, 12, 30], "texture": "#portal"},
+        "south": {"uv": [0, 0, 12, 30], "texture": "#portal"},
+        "east": {"uv": [0, 0, 1, 30], "texture": "#portal"},
+        "west": {"uv": [0, 0, 1, 30], "texture": "#portal"},
+        "up": {"uv": [0, 0, 12, 1], "texture": "#portal"},
+        "down": {"uv": [0, 0, 12, 1], "texture": "#portal"}
+      }
+    }
+  ]
+}

@@ -154,6 +154,9 @@ public final class UtilityStates {
 
     private static void clearAllEffects(ServerPlayer player) {
         for (MobEffectInstance effect : new ArrayList<>(player.getActiveEffects())) {
+            if (effect.getEffect() == MobEffects.INVISIBILITY && CloakManager.isHidden(player)) {
+                continue;
+            }
             player.removeEffect(effect.getEffect());
         }
     }

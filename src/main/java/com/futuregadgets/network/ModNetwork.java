@@ -8,7 +8,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "6";
+    private static final String PROTOCOL = "7";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(FutureGadgets.MOD_ID, "main"),
             () -> PROTOCOL,
@@ -45,6 +45,14 @@ public final class ModNetwork {
                 AdaptationStatePacket::encode, AdaptationStatePacket::decode, AdaptationStatePacket::handle);
         CHANNEL.registerMessage(id++, RequestBarrierFilterPacket.class,
                 RequestBarrierFilterPacket::encode, RequestBarrierFilterPacket::decode, RequestBarrierFilterPacket::handle);
+        CHANNEL.registerMessage(id++, CloakStatePacket.class,
+                CloakStatePacket::encode, CloakStatePacket::decode, CloakStatePacket::handle);
+        CHANNEL.registerMessage(id++, TrackingUpdatePacket.class,
+                TrackingUpdatePacket::encode, TrackingUpdatePacket::decode, TrackingUpdatePacket::handle);
+        CHANNEL.registerMessage(id++, OpenAnywhereDoorPacket.class,
+                OpenAnywhereDoorPacket::encode, OpenAnywhereDoorPacket::decode, OpenAnywhereDoorPacket::handle);
+        CHANNEL.registerMessage(id++, DoorTeleportPacket.class,
+                DoorTeleportPacket::encode, DoorTeleportPacket::decode, DoorTeleportPacket::handle);
     }
 
     public static <T> void sendToPlayer(ServerPlayer player, T packet) {

@@ -1,6 +1,7 @@
 package com.futuregadgets.pocket;
 
 import com.futuregadgets.Config;
+import com.futuregadgets.block.CloudBlock;
 import com.futuregadgets.event.CommonEvents;
 import com.futuregadgets.gadget.GadgetType;
 import net.minecraft.core.BlockPos;
@@ -47,7 +48,7 @@ public final class GadgetUseHandler {
 
     public static boolean toggleHead(ServerPlayer player, PocketData data, GadgetType type) {
         if (data.isActive(type)) {
-            data.clearActiveHead();
+            data.clearActive(type);
             if (type == GadgetType.BAMBOO_COPTER) {
                 FlightHelper.revoke(player);
             }
@@ -55,7 +56,7 @@ public final class GadgetUseHandler {
                     ? "message.futuregadgets.copter_off"
                     : "message.futuregadgets.stone_off", true);
         } else {
-            data.setActiveHead(type);
+            data.setActive(type);
             if (type == GadgetType.STONE_HAT) {
                 CommonEvents.clearStoneHatAggro(player);
             }
@@ -348,6 +349,71 @@ public final class GadgetUseHandler {
         return BarrierManager.toggle(player, data);
     }
 
+    public static boolean anywhereDoor(ServerPlayer player, PocketData data, long now) {
+        return AnywhereDoorManager.useDoor(player, data, now);
+    }
+
+    public static boolean bambooHorse(ServerPlayer player, PocketData data, long now) {
+        return BambooHorseManager.summon(player, data, now);
+    }
+
+    public static boolean invisibilityCloak(ServerPlayer player, PocketData data) {
+        return CloakManager.toggle(player, data);
+    }
+
+    public static boolean trackingBadge(ServerPlayer player, PocketData data, long now) {
+        LivingEntity target = findTrackedTarget(player, 32.0D);
+        if (target == null) {
+            PocketHelper.feedback(player, "message.futuregadgets.tracking_badge_fail", false);
+            return false;
+        }
+        boolean creative = player.isCreative() || player.isSpectator();
+        if (!creative && !data.spendEnergy(GadgetType.TRACKING_BADGE.energyCost())) {
+            PocketHelper.feedback(player, "message.futuregadgets.no_energy", false);
+            return false;
+        }
+        TrackingManager.mark(player, target, now);
+        if (!creative) {
+            data.setCooldown(GadgetType.TRACKING_BADGE, now + GadgetType.TRACKING_BADGE.cooldownTicks());
+        }
+        return true;
+    }
+
+    public static boolean cloudMaker(ServerPlayer player, PocketData data, long now) {
+        ServerLevel level = player.serverLevel();
+        HitResult hit = player.pick(10.0D, 1.0F, false);
+        BlockPos center;
+        if (hit instanceof BlockHitResult blockHit) {
+            center = blockHit.getBlockPos().relative(blockHit.getDirection());
+        } else {
+            center = player.blockPosition().relative(player.getDirection(), 3).above();
+        }
+
+        if (CloudBlock.countPlaceable(level, center) <= 0) {
+            PocketHelper.feedback(player, "message.futuregadgets.cloud_maker_no_space", false);
+            return false;
+        }
+
+        boolean creative = player.isCreative() || player.isSpectator();
+        if (!creative && !data.spendEnergy(GadgetType.CLOUD_MAKER.energyCost())) {
+            PocketHelper.feedback(player, "message.futuregadgets.no_energy", false);
+            return false;
+        }
+
+        int placed = CloudBlock.placePlatform(level, center);
+        if (placed <= 0) {
+            PocketHelper.feedback(player, "message.futuregadgets.cloud_maker_no_space", false);
+            return false;
+        }
+        level.playSound(null, center, SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.9F, 1.25F);
+        if (!creative) {
+            data.setCooldown(GadgetType.CLOUD_MAKER, now + GadgetType.CLOUD_MAKER.cooldownTicks());
+        }
+        player.displayClientMessage(
+                Component.translatable("message.futuregadgets.cloud_maker_used", placed), true);
+        return true;
+    }
+
     private static List<Mob> findFeedTargets(ServerPlayer player, double range) {
         return player.serverLevel().getEntitiesOfClass(Mob.class,
                 player.getBoundingBox().inflate(range),
@@ -543,6 +609,36 @@ public final class GadgetUseHandler {
                 }
             }));
         }
+    }
+
+    private static LivingEntity findTrackedTarget(ServerPlayer player, double range) {
+        ServerLevel level = player.serverLevel();
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class,
+                player.getBoundingBox().inflate(range),
+                entity -> entity != player && entity.isAlive() && player.hasLineOfSight(entity));
+
+        LivingEntity best = null;
+        double bestScore = -1.0D;
+        for (LivingEntity entity : entities) {
+            Vec3 center = entity.getBoundingBox().getCenter();
+            Vec3 to = center.subtract(eye);
+            double distance = to.length();
+            if (distance < 0.1D || distance > range) {
+                continue;
+            }
+            double dot = to.scale(1.0D / distance).dot(look);
+            if (dot < 0.75D) {
+                continue;
+            }
+            double score = dot - distance * 0.005D;
+            if (score > bestScore) {
+                bestScore = score;
+                best = entity;
+            }
+        }
+        return best;
     }
 
     private static LivingEntity findLivingTarget(ServerPlayer player, double range, double minDot) {

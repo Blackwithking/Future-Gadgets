@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " W ",
+    "WGW",
+    " I "
+  ],
+  "key": {
+    "W": {"item": "minecraft:white_wool"},
+    "G": {"item": "minecraft:glass"},
+    "I": {"item": "minecraft:iron_ingot"}
+  },
+  "result": {
+    "item": "futuregadgets:cloud_maker"
+  }
+}

@@ -24,8 +24,7 @@ public final class PocketData {
     private final Set<String> unlocked = new LinkedHashSet<>();
     private final Set<String> favorites = new LinkedHashSet<>();
     private final Map<String, Long> cooldowns = new HashMap<>();
-    @Nullable
-    private String activeHead;
+    private final Set<String> active = new LinkedHashSet<>();
     @Nullable
     private String selected;
     @Nullable
@@ -51,8 +50,10 @@ public final class PocketData {
             data.cooldowns.put(key, cooldownTag.getLong(key));
         }
 
+        readStrings(root.getList("Active", Tag.TAG_STRING), data.active);
+        // 0.2.5 and earlier stored a single active head gadget under ActiveHead.
         if (root.contains("ActiveHead")) {
-            data.activeHead = root.getString("ActiveHead");
+            data.active.add(root.getString("ActiveHead"));
         }
         if (root.contains("Selected")) {
             data.selected = root.getString("Selected");
@@ -89,9 +90,7 @@ public final class PocketData {
         }
         root.put("Cooldowns", cooldownTag);
 
-        if (this.activeHead != null) {
-            root.putString("ActiveHead", this.activeHead);
-        }
+        root.put("Active", writeStrings(this.active));
         if (this.selected != null) {
             root.putString("Selected", this.selected);
         }
@@ -167,19 +166,30 @@ public final class PocketData {
     }
 
     public boolean isActive(GadgetType type) {
-        return type.id().equals(this.activeHead);
+        return this.active.contains(type.id());
     }
 
-    public void setActiveHead(GadgetType type) {
-        this.activeHead = type.id();
+    /**
+     * 竹蜻蜓和石头帽共用“头部”槽位；其它激活状态（如隐身斗篷）可以同时存在。
+     */
+    public void setActive(GadgetType type) {
+        if (type == GadgetType.BAMBOO_COPTER || type == GadgetType.STONE_HAT) {
+            this.active.remove(GadgetType.BAMBOO_COPTER.id());
+            this.active.remove(GadgetType.STONE_HAT.id());
+        }
+        this.active.add(type.id());
     }
 
-    public void clearActiveHead() {
-        this.activeHead = null;
+    public void clearActive(GadgetType type) {
+        this.active.remove(type.id());
     }
 
-    public String getActiveHeadId() {
-        return this.activeHead == null ? "" : this.activeHead;
+    public void clearAllActive() {
+        this.active.clear();
+    }
+
+    public Set<String> getActive() {
+        return this.active;
     }
 
     public boolean isSelected(GadgetType type) {
