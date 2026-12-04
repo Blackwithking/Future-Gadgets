@@ -23,37 +23,38 @@ public final class BambooHorseManager {
     }
 
     public static boolean summon(ServerPlayer player, PocketData data, long now) {
+        BambooHorseEntity existing = findExisting(player);
+        if (existing != null) {
+            if (player.getVehicle() == existing) {
+                PocketHelper.feedback(player, "message.futuregadgets.bamboo_horse_busy", false);
+                return false;
+            }
+            recall(player, existing);
+            return true;
+        }
+
         if (player.isPassenger()) {
             PocketHelper.feedback(player, "message.futuregadgets.bamboo_horse_busy", false);
             return false;
         }
 
         boolean creative = player.isCreative() || player.isSpectator();
-        ServerLevel level = player.serverLevel();
-        BambooHorseEntity existing = findExisting(player);
-        if (existing == null && !creative && !data.spendEnergy(GadgetType.BAMBOO_HORSE.energyCost())) {
+        if (!creative && !data.spendEnergy(GadgetType.BAMBOO_HORSE.energyCost())) {
             PocketHelper.feedback(player, "message.futuregadgets.no_energy", false);
             return false;
         }
 
-        BambooHorseEntity horse = existing;
-        if (horse != null && horse.isAlive() && horse.level() == player.level()) {
-            Vec3 target = findSpawnPos(player, level);
-            horse.moveTo(target.x, target.y, target.z, player.getYRot(), 0.0F);
-            horse.setDeltaMovement(Vec3.ZERO);
-            horse.hurtMarked = true;
-        } else {
-            horse = ModEntities.BAMBOO_HORSE.get().create(level);
-            if (horse == null) {
-                PocketHelper.feedback(player, "message.futuregadgets.bamboo_horse_fail", false);
-                return false;
-            }
-            Vec3 target = findSpawnPos(player, level);
-            horse.moveTo(target.x, target.y, target.z, player.getYRot(), 0.0F);
-            horse.prepareAsMount(player.getUUID());
-            level.addFreshEntity(horse);
-            saveRef(player, horse);
+        ServerLevel level = player.serverLevel();
+        BambooHorseEntity horse = ModEntities.BAMBOO_HORSE.get().create(level);
+        if (horse == null) {
+            PocketHelper.feedback(player, "message.futuregadgets.bamboo_horse_fail", false);
+            return false;
         }
+        Vec3 target = findSpawnPos(player, level);
+        horse.moveTo(target.x, target.y, target.z, player.getYRot(), 0.0F);
+        horse.prepareAsMount(player.getUUID());
+        level.addFreshEntity(horse);
+        saveRef(player, horse);
 
         level.sendParticles(ParticleTypes.CLOUD,
                 horse.getX(), horse.getY() + 0.5D, horse.getZ(),
@@ -65,6 +66,20 @@ public final class BambooHorseManager {
         }
         PocketHelper.feedback(player, "message.futuregadgets.bamboo_horse_summoned", true);
         return true;
+    }
+
+    private static void recall(ServerPlayer player, BambooHorseEntity horse) {
+        if (player.getVehicle() == horse) {
+            player.stopRiding();
+        }
+        ServerLevel level = (ServerLevel) horse.level();
+        level.sendParticles(ParticleTypes.CLOUD,
+                horse.getX(), horse.getY() + 1.0D, horse.getZ(),
+                24, 0.4D, 1.2D, 0.4D, 0.04D);
+        level.playSound(null, horse.blockPosition(), SoundEvents.BAMBOO_BREAK, SoundSource.PLAYERS, 0.8F, 1.3F);
+        horse.discard();
+        player.getPersistentData().remove(KEY);
+        PocketHelper.feedback(player, "message.futuregadgets.bamboo_horse_recalled", true);
     }
 
     private static Vec3 findSpawnPos(ServerPlayer player, ServerLevel level) {

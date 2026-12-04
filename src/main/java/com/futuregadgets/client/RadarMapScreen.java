@@ -3,18 +3,18 @@ package com.futuregadgets.client;
 import com.futuregadgets.network.ModNetwork;
 import com.futuregadgets.network.RadarDataPacket;
 import com.futuregadgets.network.RequestRadarPacket;
+import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 
 import java.util.ArrayList;
@@ -24,10 +24,17 @@ import java.util.Optional;
 public class RadarMapScreen extends Screen {
     private static final int PANEL_WIDTH = 280;
     private static final int PANEL_HEIGHT = 236;
-    private static final int MAP_SIZE = 160;
-    private static final int CELLS = 32;
+    private static final int FRAME_SIZE = 160;
+    private static final int MAP_INSET = 8;
+    private static final int MAP_SIZE = FRAME_SIZE - MAP_INSET * 2;
+    private static final int CELLS = 36;
     private static final int CELL_PX = MAP_SIZE / CELLS;
     private static final int[] SCALES = {128, 256, 512};
+    private static final int[] STYLE_ICONS = {2, 3, 4, 5, 8, 9};
+    private static final ResourceLocation MAP_BACKGROUND =
+            new ResourceLocation("textures/map/map_background.png");
+    private static final ResourceLocation MAP_ICONS =
+            new ResourceLocation("textures/map/map_icons.png");
 
     private final List<RadarDataPacket.RadarTarget> targets = new ArrayList<>();
     private final int[] colors = new int[CELLS * CELLS];
@@ -36,6 +43,8 @@ public class RadarMapScreen extends Screen {
     private int top;
     private int mapX;
     private int mapY;
+    private int innerX;
+    private int innerY;
     private int scaleIndex = 1;
     private int refreshTimer;
     private int colorsCenterX;
@@ -54,6 +63,8 @@ public class RadarMapScreen extends Screen {
         this.top = (this.height - PANEL_HEIGHT) / 2;
         this.mapX = this.left + 14;
         this.mapY = this.top + 24;
+        this.innerX = this.mapX + MAP_INSET;
+        this.innerY = this.mapY + MAP_INSET;
         this.targets.clear();
         this.targets.addAll(RadarClientData.targets());
         this.terrainDirty = true;
@@ -108,8 +119,9 @@ public class RadarMapScreen extends Screen {
 
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && Minecraft.getInstance().level != null) {
+            graphics.blit(MAP_BACKGROUND, this.mapX, this.mapY, 0, 0,
+                    FRAME_SIZE, FRAME_SIZE, 64, 64);
             this.renderTerrain(graphics, player);
-            this.renderGrid(graphics);
             this.renderTargets(graphics, player, mouseX, mouseY);
             this.renderPlayer(graphics, player);
             this.renderOtherDimensions(graphics);
@@ -173,8 +185,8 @@ public class RadarMapScreen extends Screen {
     private void drawTerrain(GuiGraphics graphics) {
         for (int cz = 0; cz < CELLS; cz++) {
             for (int cx = 0; cx < CELLS; cx++) {
-                int x = this.mapX + cx * CELL_PX;
-                int y = this.mapY + cz * CELL_PX;
+                int x = this.innerX + cx * CELL_PX;
+                int y = this.innerY + cz * CELL_PX;
                 graphics.fill(x, y, x + CELL_PX, y + CELL_PX, this.colors[cz * CELLS + cx]);
             }
         }
@@ -188,7 +200,7 @@ public class RadarMapScreen extends Screen {
         if (height <= level.getMinBuildHeight()) {
             return 0xFF101018;
         }
-        BlockPos pos = new BlockPos(x, height - 1, z);
+        var pos = new net.minecraft.core.BlockPos(x, height - 1, z);
         BlockState state = level.getBlockState(pos);
         MapColor mapColor = state.getMapColor(level, pos);
         int rgb = mapColor.calculateRGBColor(MapColor.Brightness.NORMAL);
@@ -203,33 +215,12 @@ public class RadarMapScreen extends Screen {
         return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
-    private void renderGrid(GuiGraphics graphics) {
-        graphics.fill(this.mapX - 1, this.mapY - 1, this.mapX + MAP_SIZE + 1, this.mapY, 0xFF101018);
-        graphics.fill(this.mapX - 1, this.mapY + MAP_SIZE, this.mapX + MAP_SIZE + 1, this.mapY + MAP_SIZE + 1, 0xFF101018);
-        graphics.fill(this.mapX - 1, this.mapY, this.mapX, this.mapY + MAP_SIZE, 0xFF101018);
-        graphics.fill(this.mapX + MAP_SIZE, this.mapY, this.mapX + MAP_SIZE + 1, this.mapY + MAP_SIZE, 0xFF101018);
-        for (int i = 4; i < CELLS; i += 4) {
-            int x = this.mapX + i * CELL_PX;
-            int y = this.mapY + i * CELL_PX;
-            graphics.fill(x, this.mapY, x + 1, this.mapY + MAP_SIZE, 0x30FFFFFF);
-            graphics.fill(this.mapX, y, this.mapX + MAP_SIZE, y + 1, 0x30FFFFFF);
-        }
-        int centerX = this.mapX + MAP_SIZE / 2;
-        int centerY = this.mapY + MAP_SIZE / 2;
-        graphics.fill(centerX, this.mapY, centerX + 1, this.mapY + MAP_SIZE, 0x40FFFFFF);
-        graphics.fill(this.mapX, centerY, this.mapX + MAP_SIZE, centerY + 1, 0x40FFFFFF);
-        graphics.drawString(this.font, "N", centerX - 3, this.mapY - 10, 0xFFFFFFFF, false);
-        graphics.drawString(this.font, "S", centerX - 3, this.mapY + MAP_SIZE + 3, 0xFFB0B0C0, false);
-        graphics.drawString(this.font, "W", this.mapX - 12, centerY - 4, 0xFFB0B0C0, false);
-        graphics.drawString(this.font, "E", this.mapX + MAP_SIZE + 4, centerY - 4, 0xFFB0B0C0, false);
-    }
-
     private void renderTargets(GuiGraphics graphics, LocalPlayer player, int mouseX, int mouseY) {
         this.hovered = null;
         int scale = SCALES[this.scaleIndex];
         double pixelsPerBlock = MAP_SIZE / (double) scale;
-        int centerX = this.mapX + MAP_SIZE / 2;
-        int centerY = this.mapY + MAP_SIZE / 2;
+        int centerX = this.innerX + MAP_SIZE / 2;
+        int centerY = this.innerY + MAP_SIZE / 2;
 
         for (RadarDataPacket.RadarTarget target : this.targets) {
             if (!target.sameDimension()) {
@@ -239,12 +230,9 @@ public class RadarMapScreen extends Screen {
             double dz = target.z() + 0.5D - player.getZ();
             int x = (int) Math.round(centerX + dx * pixelsPerBlock);
             int y = (int) Math.round(centerY + dz * pixelsPerBlock);
-            boolean outside = x < this.mapX + 6 || x > this.mapX + MAP_SIZE - 6
-                    || y < this.mapY + 6 || y > this.mapY + MAP_SIZE - 6;
-            x = Math.max(this.mapX + 6, Math.min(this.mapX + MAP_SIZE - 6, x));
-            y = Math.max(this.mapY + 6, Math.min(this.mapY + MAP_SIZE - 6, y));
-            int color = styleColor(target.style());
-            drawMarker(graphics, x, y, target.style(), outside ? 3 : 4, color);
+            x = Math.max(this.innerX + 4, Math.min(this.innerX + MAP_SIZE - 4, x));
+            y = Math.max(this.innerY + 4, Math.min(this.innerY + MAP_SIZE - 4, y));
+            drawMapIcon(graphics, x, y, iconForStyle(target.style()));
             if (Math.abs(mouseX - x) <= 7 && Math.abs(mouseY - y) <= 7) {
                 this.hovered = target;
             }
@@ -252,23 +240,13 @@ public class RadarMapScreen extends Screen {
     }
 
     private void renderPlayer(GuiGraphics graphics, LocalPlayer player) {
-        int centerX = this.mapX + MAP_SIZE / 2;
-        int centerY = this.mapY + MAP_SIZE / 2;
-        double yaw = Math.toRadians(player.getYRot());
-        double dx = -Math.sin(yaw);
-        double dz = Math.cos(yaw);
-        for (int i = 2; i <= 10; i += 2) {
-            int x = (int) Math.round(centerX + dx * i);
-            int y = (int) Math.round(centerY + dz * i);
-            graphics.fill(x - 1, y - 1, x + 1, y + 1, 0xFF101018);
-        }
-        for (int i = 2; i <= 10; i += 2) {
-            int x = (int) Math.round(centerX + dx * i);
-            int y = (int) Math.round(centerY + dz * i);
-            graphics.fill(x, y, x + 1, y + 1, 0xFFFFFFFF);
-        }
-        graphics.fill(centerX - 3, centerY - 3, centerX + 3, centerY + 3, 0xFF101018);
-        graphics.fill(centerX - 2, centerY - 2, centerX + 2, centerY + 2, 0xFFFFFFFF);
+        int centerX = this.innerX + MAP_SIZE / 2;
+        int centerY = this.innerY + MAP_SIZE / 2;
+        graphics.pose().pushPose();
+        graphics.pose().translate(centerX, centerY, 0.0D);
+        graphics.pose().mulPose(Axis.ZP.rotationDegrees(player.getYRot() + 180.0F));
+        graphics.blit(MAP_ICONS, -4, -4, 0, 0, 8, 8, 128, 128);
+        graphics.pose().popPose();
     }
 
     private void renderOtherDimensions(GuiGraphics graphics) {
@@ -288,67 +266,24 @@ public class RadarMapScreen extends Screen {
             if (y > this.top + 180) {
                 break;
             }
-            String name = this.font.plainSubstrByWidth(target.name(), 82);
-            graphics.drawString(this.font, name, x, y, styleColor(target.style()), false);
+            drawMapIcon(graphics, x + 4, y + 4, iconForStyle(target.style()));
+            String name = this.font.plainSubstrByWidth(target.name(), 76);
+            graphics.drawString(this.font, name, x + 12, y, 0xFFFFFF, false);
             y += 11;
-            String dimension = this.font.plainSubstrByWidth(formatDimension(target.dimension()), 82);
-            graphics.drawString(this.font, dimension, x, y, 0xFF707080, false);
+            String dimension = this.font.plainSubstrByWidth(formatDimension(target.dimension()), 76);
+            graphics.drawString(this.font, dimension, x + 12, y, 0xFF707080, false);
             y += 13;
         }
     }
 
-    private static void drawMarker(GuiGraphics graphics, int x, int y, int style, int size, int color) {
-        drawShape(graphics, x, y, style, size + 1, 0xFF101018);
-        drawShape(graphics, x, y, style, size, color);
+    private static void drawMapIcon(GuiGraphics graphics, int x, int y, int icon) {
+        int u = (icon % 16) * 8;
+        int v = (icon / 16) * 8;
+        graphics.blit(MAP_ICONS, x - 4, y - 4, u, v, 8, 8, 128, 128);
     }
 
-    private static void drawShape(GuiGraphics graphics, int x, int y, int style, int size, int color) {
-        if (size <= 0) {
-            return;
-        }
-        switch (style) {
-            case 0 -> {
-                for (int i = 0; i <= size; i++) {
-                    graphics.fill(x - i, y - size + i, x + i + 1, y - size + i + 1, color);
-                }
-            }
-            case 1 -> {
-                for (int dy = -size; dy <= size; dy++) {
-                    int width = size - Math.abs(dy);
-                    graphics.fill(x - width, y + dy, x + width + 1, y + dy + 1, color);
-                }
-            }
-            case 2 -> {
-                for (int dy = -size; dy <= size; dy++) {
-                    int width = (int) Math.sqrt(Math.max(0, size * size - dy * dy));
-                    graphics.fill(x - width, y + dy, x + width + 1, y + dy + 1, color);
-                }
-            }
-            case 3 -> {
-                graphics.fill(x - 1, y - size, x + 2, y + size + 1, color);
-                graphics.fill(x - size, y - 1, x + size + 1, y + 2, color);
-            }
-            case 4 -> graphics.fill(x - size, y - size, x + size + 1, y + size + 1, color);
-            default -> {
-                graphics.fill(x - 1, y - size, x + 2, y + size + 1, color);
-                graphics.fill(x - size, y - 1, x + size + 1, y + 2, color);
-                for (int i = -size + 2; i <= size - 2; i++) {
-                    graphics.fill(x + i, y + i, x + i + 1, y + i + 1, color);
-                    graphics.fill(x + i, y - i, x + i + 1, y - i + 1, color);
-                }
-            }
-        }
-    }
-
-    private static int styleColor(int style) {
-        return switch (Math.floorMod(style, 6)) {
-            case 0 -> 0xFFE05050;
-            case 1 -> 0xFF50D0E0;
-            case 2 -> 0xFFE0D050;
-            case 3 -> 0xFF60D070;
-            case 4 -> 0xFFD060D0;
-            default -> 0xFFE09040;
-        };
+    private static int iconForStyle(int style) {
+        return STYLE_ICONS[Math.floorMod(style, STYLE_ICONS.length)];
     }
 
     private static String formatDimension(String dimension) {

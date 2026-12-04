@@ -53,11 +53,6 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
-    public static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(BambooHorseModel.LAYER, BambooHorseModel::createBodyLayer);
-    }
-
-    @SubscribeEvent
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.BAMBOO_HORSE.get(), BambooHorseRenderer::new);
     }

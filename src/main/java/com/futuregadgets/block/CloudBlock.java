@@ -35,7 +35,7 @@ import java.util.List;
 
 public class CloudBlock extends Block {
     public static final int LIFETIME_TICKS = 400;
-    public static final int DARK_TICKS = 10;
+    public static final int DARK_TICKS = 5;
     public static final BooleanProperty DARK = BooleanProperty.create("dark");
 
     public CloudBlock(Properties properties) {
@@ -60,11 +60,26 @@ public class CloudBlock extends Block {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
         ItemStack held = player.getItemInHand(hand);
-        if (state.getValue(DARK) || !held.is(ModItems.FUTURE_BATTERY.get())) {
+        if (state.getValue(DARK)) {
+            return held.is(ModItems.FUTURE_BATTERY.get())
+                    ? InteractionResult.FAIL
+                    : InteractionResult.PASS;
+        }
+        if (!held.is(ModItems.FUTURE_BATTERY.get())) {
             return InteractionResult.PASS;
         }
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
+        }
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return InteractionResult.PASS;
+        }
+        BlockPos target = findLightningTarget(serverLevel, pos);
+        if (target == null) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                PocketHelper.feedback(serverPlayer, "message.futuregadgets.cloud_maker_no_target", false);
+            }
+            return InteractionResult.FAIL;
         }
         if (!player.isCreative()) {
             held.shrink(1);
@@ -72,11 +87,9 @@ public class CloudBlock extends Block {
         level.setBlock(pos, state.setValue(DARK, true), 3);
         level.scheduleTick(pos, this, DARK_TICKS);
         level.playSound(null, pos, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 0.7F, 1.3F);
-        if (level instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE,
-                    pos.getX() + 0.5D, pos.getY() + 0.6D, pos.getZ() + 0.5D,
-                    20, 0.35D, 0.15D, 0.35D, 0.02D);
-        }
+        serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE,
+                pos.getX() + 0.5D, pos.getY() + 0.6D, pos.getZ() + 0.5D,
+                20, 0.35D, 0.15D, 0.35D, 0.02D);
         if (player instanceof ServerPlayer serverPlayer) {
             PocketHelper.feedback(serverPlayer, "message.futuregadgets.cloud_maker_charged", true);
         }
@@ -87,7 +100,7 @@ public class CloudBlock extends Block {
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(DARK)) {
             strikeLightning(level, pos);
-            level.removeBlock(pos, false);
+            removeConnectedClouds(level, pos);
             return;
         }
         level.removeBlock(pos, false);
@@ -96,8 +109,8 @@ public class CloudBlock extends Block {
                 8, 0.35D, 0.25D, 0.35D, 0.02D);
     }
 
-    private static void strikeLightning(ServerLevel level, BlockPos cloudPos) {
-        BlockPos target = null;
+    @Nullable
+    private static BlockPos findLightningTarget(ServerLevel level, BlockPos cloudPos) {
         for (int y = cloudPos.getY() - 1; y >= level.getMinBuildHeight(); y--) {
             BlockPos candidate = new BlockPos(cloudPos.getX(), y, cloudPos.getZ());
             BlockState state = level.getBlockState(candidate);
@@ -105,20 +118,47 @@ public class CloudBlock extends Block {
                     || !state.getFluidState().isEmpty()) {
                 continue;
             }
-            target = candidate;
-            break;
+            return candidate;
         }
+        return null;
+    }
+
+    private static void strikeLightning(ServerLevel level, BlockPos cloudPos) {
+        BlockPos target = findLightningTarget(level, cloudPos);
         if (target == null) {
             return;
         }
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
         if (bolt != null) {
+            // 一次且只一次：直接在云块 x/z 正下方的第一个方块上落雷。
             bolt.moveTo(target.getX() + 0.5D, target.getY() + 1.0D, target.getZ() + 0.5D);
             level.addFreshEntity(bolt);
         }
         level.sendParticles(ParticleTypes.EXPLOSION,
                 target.getX() + 0.5D, target.getY() + 1.0D, target.getZ() + 0.5D,
                 2, 0.0D, 0.0D, 0.0D, 0.0D);
+    }
+
+    private static void removeConnectedClouds(ServerLevel level, BlockPos start) {
+        java.util.Set<BlockPos> visited = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        queue.add(start);
+        while (!queue.isEmpty() && visited.size() < 128) {
+            BlockPos pos = queue.poll();
+            if (!visited.add(pos) || !(level.getBlockState(pos).getBlock() instanceof CloudBlock)) {
+                continue;
+            }
+            level.removeBlock(pos, false);
+            level.sendParticles(ParticleTypes.CLOUD,
+                    pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D,
+                    4, 0.3D, 0.2D, 0.3D, 0.02D);
+            queue.add(pos.above());
+            queue.add(pos.below());
+            queue.add(pos.north());
+            queue.add(pos.south());
+            queue.add(pos.east());
+            queue.add(pos.west());
+        }
     }
 
     @Override
