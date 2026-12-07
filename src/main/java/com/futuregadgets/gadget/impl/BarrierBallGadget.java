@@ -4,8 +4,8 @@ import com.futuregadgets.gadget.Gadget;
 import com.futuregadgets.gadget.GadgetContext;
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.gadget.StatefulGadget;
-import com.futuregadgets.network.BarrierStatePacket;
 import com.futuregadgets.network.ModNetwork;
+import com.futuregadgets.network.PlayerGadgetStatePacket;
 import com.futuregadgets.pocket.BarrierManager;
 import com.futuregadgets.pocket.PocketData;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,7 +44,8 @@ public final class BarrierBallGadget implements Gadget, StatefulGadget {
     @Override
     public void onStartTracking(ServerPlayer viewer, ServerPlayer target) {
         if (BarrierManager.isActive(target)) {
-            ModNetwork.sendToPlayer(viewer, new BarrierStatePacket(target.getUUID(), true));
+            ModNetwork.sendToPlayer(viewer,
+                    new PlayerGadgetStatePacket(target.getUUID(), type().id(), true));
         }
     }
 }

@@ -4,8 +4,8 @@ import com.futuregadgets.gadget.Gadget;
 import com.futuregadgets.gadget.GadgetContext;
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.gadget.StatefulGadget;
-import com.futuregadgets.network.CloakStatePacket;
 import com.futuregadgets.network.ModNetwork;
+import com.futuregadgets.network.PlayerGadgetStatePacket;
 import com.futuregadgets.pocket.CloakManager;
 import com.futuregadgets.pocket.PocketData;
 import net.minecraft.server.level.ServerPlayer;
@@ -54,7 +54,8 @@ public final class InvisibilityCloakGadget implements Gadget, StatefulGadget {
 
     @Override
     public void onStartTracking(ServerPlayer viewer, ServerPlayer target) {
-        ModNetwork.sendToPlayer(viewer, new CloakStatePacket(target.getUUID(), CloakManager.isHidden(target)));
+        ModNetwork.sendToPlayer(viewer,
+                new PlayerGadgetStatePacket(target.getUUID(), type().id(), CloakManager.isHidden(target)));
     }
 
     @Override

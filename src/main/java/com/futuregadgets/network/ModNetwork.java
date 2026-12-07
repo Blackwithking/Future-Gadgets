@@ -8,7 +8,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "8";
+    private static final String PROTOCOL = "9";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(FutureGadgets.MOD_ID, "main"),
             () -> PROTOCOL,
@@ -39,14 +39,10 @@ public final class ModNetwork {
                 OpenBarrierFilterPacket::encode, OpenBarrierFilterPacket::decode, OpenBarrierFilterPacket::handle);
         CHANNEL.registerMessage(id++, UpdateBarrierFilterPacket.class,
                 UpdateBarrierFilterPacket::encode, UpdateBarrierFilterPacket::decode, UpdateBarrierFilterPacket::handle);
-        CHANNEL.registerMessage(id++, BarrierStatePacket.class,
-                BarrierStatePacket::encode, BarrierStatePacket::decode, BarrierStatePacket::handle);
-        CHANNEL.registerMessage(id++, AdaptationStatePacket.class,
-                AdaptationStatePacket::encode, AdaptationStatePacket::decode, AdaptationStatePacket::handle);
+        CHANNEL.registerMessage(id++, PlayerGadgetStatePacket.class,
+                PlayerGadgetStatePacket::encode, PlayerGadgetStatePacket::decode, PlayerGadgetStatePacket::handle);
         CHANNEL.registerMessage(id++, RequestBarrierFilterPacket.class,
                 RequestBarrierFilterPacket::encode, RequestBarrierFilterPacket::decode, RequestBarrierFilterPacket::handle);
-        CHANNEL.registerMessage(id++, CloakStatePacket.class,
-                CloakStatePacket::encode, CloakStatePacket::decode, CloakStatePacket::handle);
         CHANNEL.registerMessage(id++, OpenAnywhereDoorPacket.class,
                 OpenAnywhereDoorPacket::encode, OpenAnywhereDoorPacket::decode, OpenAnywhereDoorPacket::handle);
         CHANNEL.registerMessage(id++, DoorTeleportPacket.class,

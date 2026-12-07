@@ -8,8 +8,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
 import com.futuregadgets.gadget.Gadget;
 import com.futuregadgets.gadget.GadgetRegistry;
-import com.futuregadgets.network.AdaptationStatePacket;
+import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.network.ModNetwork;
+import com.futuregadgets.network.PlayerGadgetStatePacket;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -129,7 +130,8 @@ public final class UtilityStates {
         ADAPTATION_UNTIL.put(player.getUUID(), now + ADAPTATION_DURATION_TICKS);
         clearAllEffects(player);
         keepAirAndFireSafe(player);
-        ModNetwork.sendToPlayer(player, new AdaptationStatePacket(true));
+        ModNetwork.sendToPlayer(player,
+                new PlayerGadgetStatePacket(player.getUUID(), GadgetType.ADAPTATION_LIGHT.id(), true));
         player.displayClientMessage(
                 Component.translatable("message.futuregadgets.adaptation_light_used"), true);
     }
@@ -142,7 +144,8 @@ public final class UtilityStates {
         }
         if (!player.isAlive() || now >= until) {
             ADAPTATION_UNTIL.remove(uuid);
-            ModNetwork.sendToPlayer(player, new AdaptationStatePacket(false));
+            ModNetwork.sendToPlayer(player,
+                    new PlayerGadgetStatePacket(player.getUUID(), GadgetType.ADAPTATION_LIGHT.id(), false));
             player.displayClientMessage(
                     Component.translatable("message.futuregadgets.adaptation_light_end"), true);
             return;

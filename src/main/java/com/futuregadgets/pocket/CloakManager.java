@@ -2,8 +2,8 @@ package com.futuregadgets.pocket;
 
 import com.futuregadgets.event.CommonEvents;
 import com.futuregadgets.gadget.GadgetType;
-import com.futuregadgets.network.CloakStatePacket;
 import com.futuregadgets.network.ModNetwork;
+import com.futuregadgets.network.PlayerGadgetStatePacket;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -62,7 +62,8 @@ public final class CloakManager {
         if (!data.isActive(GadgetType.INVISIBILITY_CLOAK)) {
             if (HIDDEN.remove(uuid)) {
                 player.removeEffect(MobEffects.INVISIBILITY);
-                ModNetwork.sendToTrackingAndSelf(player, new CloakStatePacket(uuid, false));
+                ModNetwork.sendToTrackingAndSelf(player,
+                        new PlayerGadgetStatePacket(uuid, GadgetType.INVISIBILITY_CLOAK.id(), false));
             }
             REVEAL_UNTIL.remove(uuid);
             return;
@@ -122,7 +123,8 @@ public final class CloakManager {
         UUID uuid = player.getUUID();
         boolean changed = hidden ? HIDDEN.add(uuid) : HIDDEN.remove(uuid);
         if (changed) {
-            ModNetwork.sendToTrackingAndSelf(player, new CloakStatePacket(uuid, hidden));
+            ModNetwork.sendToTrackingAndSelf(player,
+                    new PlayerGadgetStatePacket(uuid, GadgetType.INVISIBILITY_CLOAK.id(), hidden));
         }
     }
 

@@ -1,6 +1,6 @@
 package com.futuregadgets.client;
 
-import com.futuregadgets.network.AdaptationStatePacket;
+import com.futuregadgets.FutureGadgets;
 import com.futuregadgets.network.FeedbackPacket;
 import com.futuregadgets.network.OpenAnywhereDoorPacket;
 import com.futuregadgets.network.RadarDataPacket;
@@ -35,16 +35,17 @@ public final class ClientPacketHandler {
         Minecraft.getInstance().setScreen(new BarrierFilterScreen(filter));
     }
 
-    public static void handleBarrierState(UUID playerId, boolean active) {
-        BarrierClientState.setActive(playerId, active);
-    }
-
-    public static void handleAdaptationState(boolean active) {
-        AdaptationClientState.setActive(active);
-    }
-
-    public static void handleCloakState(UUID playerId, boolean hidden) {
-        CloakClientState.set(playerId, hidden);
+    /**
+     * 玩家道具状态泛化包的服务端→客户端入口,按 gadgetId 分发到对应的客户端状态。
+     * 未知 id 只记警告并忽略,避免旧/新客户端混用时崩溃。
+     */
+    public static void handlePlayerGadgetState(UUID playerId, String gadgetId, boolean active) {
+        switch (gadgetId) {
+            case "barrier_ball" -> BarrierClientState.setActive(playerId, active);
+            case "invisibility_cloak" -> CloakClientState.set(playerId, active);
+            case "adaptation_light" -> AdaptationClientState.setActive(active);
+            default -> FutureGadgets.LOGGER.warn("收到未知的道具状态 gadgetId: {}", gadgetId);
+        }
     }
 
     public static void handleRadarData(RadarDataPacket packet) {

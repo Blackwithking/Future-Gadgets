@@ -1,8 +1,8 @@
 package com.futuregadgets.pocket;
 
 import com.futuregadgets.gadget.GadgetType;
-import com.futuregadgets.network.BarrierStatePacket;
 import com.futuregadgets.network.ModNetwork;
+import com.futuregadgets.network.PlayerGadgetStatePacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -122,7 +122,8 @@ public final class BarrierManager {
      * 这样其他客户端才能渲染球壳，玩家被力场弹开时也不会面对一堵看不见的墙。
      */
     private static void broadcastState(ServerPlayer player, boolean active) {
-        ModNetwork.sendToTrackingAndSelf(player, new BarrierStatePacket(player.getUUID(), active));
+        ModNetwork.sendToTrackingAndSelf(player,
+                new PlayerGadgetStatePacket(player.getUUID(), GadgetType.BARRIER_BALL.id(), active));
     }
 
     private static void repelEntities(ServerPlayer player, BarrierFilter filter) {
