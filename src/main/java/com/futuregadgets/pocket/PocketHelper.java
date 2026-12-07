@@ -1,6 +1,7 @@
 package com.futuregadgets.pocket;
 
 import com.futuregadgets.gadget.GadgetType;
+import com.futuregadgets.gadget.GadgetUseService;
 import com.futuregadgets.network.FeedbackPacket;
 import com.futuregadgets.network.ModNetwork;
 import com.futuregadgets.registry.ModItems;
@@ -106,61 +107,8 @@ public final class PocketHelper {
     }
 
     public static boolean useGadget(ServerPlayer player, GadgetType type) {
-        PocketData data = getData(player);
-        if (data == null) {
-            feedback(player, "message.futuregadgets.no_pocket", false);
-            return false;
-        }
-        if (!isBoundTo(player, data)) {
-            feedback(player, "message.futuregadgets.not_owner", false);
-            return false;
-        }
-        boolean creative = player.isCreative() || player.isSpectator();
-        if (!creative && !data.isUnlocked(type)) {
-            feedback(player, "message.futuregadgets.locked", false);
-            return false;
-        }
-
-        // Keep the original selection-before-cooldown behavior. This may
-        // write selection twice on a successful first use, but avoids
-        // changing what the player has selected when a later check fails.
-        if (!data.isSelected(type)) {
-            data.setSelected(type);
-            save(player, data);
-            sync(player);
-        }
-
-        long now = player.serverLevel().getGameTime();
-        if (!creative && data.getCooldownRemaining(type, now) > 0) {
-            feedback(player, "message.futuregadgets.cooldown", false);
-            return false;
-        }
-
-        boolean success = switch (type) {
-            case BAMBOO_COPTER, STONE_HAT -> GadgetUseHandler.toggleHead(player, data, type);
-            case AIR_CANNON -> GadgetUseHandler.airCannon(player, data, now);
-            case TIME_CLOTH -> GadgetUseHandler.timeCloth(player, data, now);
-            case FLOATING_PILL -> GadgetUseHandler.floatingPill(player, data, now);
-            case MOMOTARO_DANGO -> GadgetUseHandler.momotaroDango(player, data, now);
-            case ADAPTATION_LIGHT -> GadgetUseHandler.adaptationLight(player, data, now);
-            case RESTORATION_LIGHT -> GadgetUseHandler.restorationLight(player, data, now);
-            case BARRIER_BALL -> GadgetUseHandler.barrierBall(player, data, now);
-            case ANYWHERE_DOOR -> GadgetUseHandler.anywhereDoor(player, data, now);
-            case BAMBOO_HORSE -> GadgetUseHandler.bambooHorse(player, data, now);
-            case INVISIBILITY_CLOAK -> GadgetUseHandler.invisibilityCloak(player, data);
-            case TRACKING_BADGE -> GadgetUseHandler.trackingBadge(player, data, now);
-            case CLOUD_MAKER -> GadgetUseHandler.cloudMaker(player, data, now);
-        };
-
-        if (success) {
-            if (type != GadgetType.INVISIBILITY_CLOAK) {
-                CloakManager.reveal(player);
-            }
-            data.setSelected(type);
-            save(player, data);
-            sync(player);
-        }
-        return success;
+        // 使用统一管线派发(选择/冷却/能量/反馈/斗篷显形钩子均由 GadgetUseService 处理)
+        return GadgetUseService.useGadget(player, type);
     }
 
     public static boolean unlockFromItem(ServerPlayer player, GadgetType type) {
