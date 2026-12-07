@@ -146,7 +146,7 @@ public class PocketScreen extends Screen {
             if (button == 1) {
                 ModNetwork.sendToServer(new ToggleFavoritePacket(type.id()));
             } else if (button == 0) {
-                if (type == GadgetType.BARRIER_BALL && hasShiftDown()) {
+                if (type.opensFilterGui() && hasShiftDown()) {
                     ModNetwork.sendToServer(new RequestBarrierFilterPacket());
                 } else {
                     ModNetwork.sendToServer(new UseGadgetPacket(type.id()));

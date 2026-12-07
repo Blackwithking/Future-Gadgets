@@ -31,76 +31,6 @@ public final class ModItems {
             () -> new FourDimensionalPocketItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC))
     );
 
-    public static final RegistryObject<Item> BAMBOO_COPTER = ITEMS.register(
-            "bamboo_copter",
-            () -> new GadgetItem(GadgetType.BAMBOO_COPTER, new Item.Properties().stacksTo(1))
-    );
-
-    public static final RegistryObject<Item> AIR_CANNON = ITEMS.register(
-            "air_cannon",
-            () -> new GadgetItem(GadgetType.AIR_CANNON, new Item.Properties().stacksTo(1))
-    );
-
-    public static final RegistryObject<Item> STONE_HAT = ITEMS.register(
-            "stone_hat",
-            () -> new GadgetItem(GadgetType.STONE_HAT, new Item.Properties().stacksTo(1))
-    );
-
-    public static final RegistryObject<Item> TIME_CLOTH = ITEMS.register(
-            "time_cloth",
-            () -> new GadgetItem(GadgetType.TIME_CLOTH, new Item.Properties().stacksTo(1))
-    );
-
-    public static final RegistryObject<Item> FLOATING_PILL = ITEMS.register(
-            "floating_pill",
-            () -> new GadgetItem(GadgetType.FLOATING_PILL, new Item.Properties().stacksTo(1))
-    );
-
-    public static final RegistryObject<Item> MOMOTARO_DANGO = ITEMS.register(
-            "momotaro_dango",
-            () -> new GadgetItem(GadgetType.MOMOTARO_DANGO, new Item.Properties().stacksTo(1))
-    );
-
-    public static final RegistryObject<Item> ADAPTATION_LIGHT = ITEMS.register(
-            "adaptation_light",
-            () -> new GadgetItem(GadgetType.ADAPTATION_LIGHT, new Item.Properties().stacksTo(1))
-    );
-
-    public static final RegistryObject<Item> RESTORATION_LIGHT = ITEMS.register(
-            "restoration_light",
-            () -> new GadgetItem(GadgetType.RESTORATION_LIGHT, new Item.Properties().stacksTo(1))
-    );
-
-    public static final RegistryObject<Item> BARRIER_BALL = ITEMS.register(
-            "barrier_ball",
-            () -> new GadgetItem(GadgetType.BARRIER_BALL, new Item.Properties().stacksTo(1))
-    );
-
-    public static final RegistryObject<Item> ANYWHERE_DOOR = ITEMS.register(
-            "anywhere_door",
-            () -> new GadgetItem(GadgetType.ANYWHERE_DOOR, new Item.Properties().stacksTo(1))
-    );
-
-    public static final RegistryObject<Item> BAMBOO_HORSE = ITEMS.register(
-            "bamboo_horse",
-            () -> new GadgetItem(GadgetType.BAMBOO_HORSE, new Item.Properties().stacksTo(1))
-    );
-
-    public static final RegistryObject<Item> INVISIBILITY_CLOAK = ITEMS.register(
-            "invisibility_cloak",
-            () -> new GadgetItem(GadgetType.INVISIBILITY_CLOAK, new Item.Properties().stacksTo(1))
-    );
-
-    public static final RegistryObject<Item> TRACKING_BADGE = ITEMS.register(
-            "tracking_badge",
-            () -> new GadgetItem(GadgetType.TRACKING_BADGE, new Item.Properties().stacksTo(1))
-    );
-
-    public static final RegistryObject<Item> CLOUD_MAKER = ITEMS.register(
-            "cloud_maker",
-            () -> new GadgetItem(GadgetType.CLOUD_MAKER, new Item.Properties().stacksTo(1))
-    );
-
     public static final RegistryObject<Item> RADAR_MAP = ITEMS.register(
             "radar_map",
             () -> new RadarMapItem(new Item.Properties().stacksTo(1))
@@ -111,23 +41,14 @@ public final class ModItems {
             () -> new FutureBatteryItem(new Item.Properties())
     );
 
+    /** 道具类型到注册对象的映射：按枚举顺序循环注册，注册名取自 GadgetType.id() */
     private static final Map<GadgetType, RegistryObject<Item>> BY_TYPE = new EnumMap<>(GadgetType.class);
 
     static {
-        BY_TYPE.put(GadgetType.BAMBOO_COPTER, BAMBOO_COPTER);
-        BY_TYPE.put(GadgetType.AIR_CANNON, AIR_CANNON);
-        BY_TYPE.put(GadgetType.STONE_HAT, STONE_HAT);
-        BY_TYPE.put(GadgetType.TIME_CLOTH, TIME_CLOTH);
-        BY_TYPE.put(GadgetType.FLOATING_PILL, FLOATING_PILL);
-        BY_TYPE.put(GadgetType.MOMOTARO_DANGO, MOMOTARO_DANGO);
-        BY_TYPE.put(GadgetType.ADAPTATION_LIGHT, ADAPTATION_LIGHT);
-        BY_TYPE.put(GadgetType.RESTORATION_LIGHT, RESTORATION_LIGHT);
-        BY_TYPE.put(GadgetType.BARRIER_BALL, BARRIER_BALL);
-        BY_TYPE.put(GadgetType.ANYWHERE_DOOR, ANYWHERE_DOOR);
-        BY_TYPE.put(GadgetType.BAMBOO_HORSE, BAMBOO_HORSE);
-        BY_TYPE.put(GadgetType.INVISIBILITY_CLOAK, INVISIBILITY_CLOAK);
-        BY_TYPE.put(GadgetType.TRACKING_BADGE, TRACKING_BADGE);
-        BY_TYPE.put(GadgetType.CLOUD_MAKER, CLOUD_MAKER);
+        for (GadgetType type : GadgetType.values()) {
+            BY_TYPE.put(type, ITEMS.register(type.id(),
+                    () -> new GadgetItem(type, new Item.Properties().stacksTo(1))));
+        }
     }
 
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
