@@ -3,7 +3,9 @@ package com.futuregadgets.pocket;
 import com.futuregadgets.Config;
 import com.futuregadgets.block.CloudBlock;
 import com.futuregadgets.event.CommonEvents;
+import com.futuregadgets.gadget.GadgetTargeting;
 import com.futuregadgets.gadget.GadgetType;
+import com.futuregadgets.gadget.InventoryRepair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
@@ -23,7 +25,6 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -87,7 +88,7 @@ public final class GadgetUseHandler {
             target = living;
             hitPos = entityHit.getLocation();
         } else {
-            LivingEntity candidate = findLivingTarget(player, 10.0D, 0.6D);
+            LivingEntity candidate = GadgetTargeting.findLivingTarget(player, 10.0D, 0.6D);
             if (candidate != null) {
                 double candidateDistance = candidate.getEyePosition().distanceTo(eye);
                 if (!(hit instanceof BlockHitResult blockHit)
@@ -148,7 +149,7 @@ public final class GadgetUseHandler {
             baby = ageable;
         }
         if (baby == null) {
-            baby = findBabyAnimal(player, 5.0D);
+            baby = GadgetTargeting.findBabyAnimal(player, 5.0D);
         }
 
         BlockPos blockTarget = null;
@@ -233,7 +234,7 @@ public final class GadgetUseHandler {
     }
 
     public static boolean momotaroDango(ServerPlayer player, PocketData data, long now) {
-        List<Mob> targets = findFeedTargets(player, 8.0D);
+        List<Mob> targets = GadgetTargeting.findFeedTargets(player, 8.0D);
         if (targets.isEmpty()) {
             PocketHelper.feedback(player, "message.futuregadgets.momotaro_dango_fail", false);
             return false;
@@ -303,7 +304,7 @@ public final class GadgetUseHandler {
 
     public static boolean restorationLight(ServerPlayer player, PocketData data, long now) {
         boolean creative = player.isCreative() || player.isSpectator();
-        ItemEntity itemTarget = findItemEntity(player, 8.0D);
+        ItemEntity itemTarget = GadgetTargeting.findItemEntity(player, 8.0D);
 
         if (itemTarget != null) {
             ReverseEntry entry = findReverseEntry(player, itemTarget.getItem());
@@ -330,7 +331,7 @@ public final class GadgetUseHandler {
             return true;
         }
 
-        if (countDamagedItems(player) <= 0) {
+        if (InventoryRepair.countDamagedItems(player) <= 0) {
             PocketHelper.feedback(player, "message.futuregadgets.restoration_light_fail", false);
             return false;
         }
@@ -340,7 +341,7 @@ public final class GadgetUseHandler {
             return false;
         }
 
-        int repaired = repairAllItems(player);
+        int repaired = InventoryRepair.repairAllItems(player);
         ServerLevel level = player.serverLevel();
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                 player.getX(), player.getY() + 1.0D, player.getZ(),
@@ -372,7 +373,7 @@ public final class GadgetUseHandler {
     }
 
     public static boolean trackingBadge(ServerPlayer player, PocketData data, long now) {
-        LivingEntity target = findTrackedTarget(player, 32.0D);
+        LivingEntity target = GadgetTargeting.findTrackedTarget(player, 32.0D);
         if (target == null) {
             PocketHelper.feedback(player, "message.futuregadgets.tracking_badge_fail", false);
             return false;
@@ -428,41 +429,6 @@ public final class GadgetUseHandler {
         player.displayClientMessage(
                 Component.translatable("message.futuregadgets.cloud_maker_used", placed), true);
         return true;
-    }
-
-    private static List<Mob> findFeedTargets(ServerPlayer player, double range) {
-        return player.serverLevel().getEntitiesOfClass(Mob.class,
-                player.getBoundingBox().inflate(range),
-                mob -> mob.isAlive() && (mob instanceof Animal || mob instanceof Enemy));
-    }
-
-    private static ItemEntity findItemEntity(ServerPlayer player, double range) {
-        ServerLevel level = player.serverLevel();
-        Vec3 eye = player.getEyePosition();
-        Vec3 look = player.getLookAngle();
-        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class,
-                player.getBoundingBox().inflate(range),
-                item -> item.isAlive() && !item.getItem().isEmpty());
-
-        ItemEntity best = null;
-        double bestScore = -1.0D;
-        for (ItemEntity item : items) {
-            Vec3 to = item.position().add(0.0D, 0.2D, 0.0D).subtract(eye);
-            double distance = to.length();
-            if (distance < 0.1D || distance > range) {
-                continue;
-            }
-            double dot = to.scale(1.0D / distance).dot(look);
-            if (dot < 0.2D) {
-                continue;
-            }
-            double score = dot - distance * 0.01D;
-            if (score > bestScore) {
-                bestScore = score;
-                best = item;
-            }
-        }
-        return best;
     }
 
     private record ReverseEntry(Recipe<?> recipe, boolean cooking) {
@@ -544,59 +510,6 @@ public final class GadgetUseHandler {
         }
     }
 
-    private static int countDamagedItems(ServerPlayer player) {
-        int count = 0;
-        for (ItemStack stack : player.getInventory().items) {
-            if (isDamaged(stack)) {
-                count++;
-            }
-        }
-        for (ItemStack stack : player.getInventory().offhand) {
-            if (isDamaged(stack)) {
-                count++;
-            }
-        }
-        for (ItemStack stack : player.getInventory().armor) {
-            if (isDamaged(stack)) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    private static int repairAllItems(ServerPlayer player) {
-        int repaired = 0;
-        for (ItemStack stack : player.getInventory().items) {
-            if (repair(stack)) {
-                repaired++;
-            }
-        }
-        for (ItemStack stack : player.getInventory().offhand) {
-            if (repair(stack)) {
-                repaired++;
-            }
-        }
-        for (ItemStack stack : player.getInventory().armor) {
-            if (repair(stack)) {
-                repaired++;
-            }
-        }
-        return repaired;
-    }
-
-    private static boolean isDamaged(ItemStack stack) {
-        return !stack.isEmpty() && stack.isDamageableItem() && stack.getDamageValue() > 0;
-    }
-
-    private static boolean repair(ItemStack stack) {
-        if (!isDamaged(stack)) {
-            return false;
-        }
-        int amount = Math.max(1, stack.getMaxDamage() / 20);
-        stack.setDamageValue(Math.max(0, stack.getDamageValue() - amount));
-        return true;
-    }
-
     private static void spawnTimeRipple(ServerPlayer player, ServerLevel level, Vec3 center) {
         MinecraftServer server = player.getServer();
         if (server == null) {
@@ -626,95 +539,4 @@ public final class GadgetUseHandler {
             }));
         }
     }
-
-    private static LivingEntity findTrackedTarget(ServerPlayer player, double range) {
-        ServerLevel level = player.serverLevel();
-        Vec3 eye = player.getEyePosition();
-        Vec3 look = player.getLookAngle();
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(range),
-                entity -> entity != player && entity.isAlive() && player.hasLineOfSight(entity));
-
-        LivingEntity best = null;
-        double bestScore = -1.0D;
-        for (LivingEntity entity : entities) {
-            Vec3 center = entity.getBoundingBox().getCenter();
-            Vec3 to = center.subtract(eye);
-            double distance = to.length();
-            if (distance < 0.1D || distance > range) {
-                continue;
-            }
-            double dot = to.scale(1.0D / distance).dot(look);
-            if (dot < 0.75D) {
-                continue;
-            }
-            double score = dot - distance * 0.005D;
-            if (score > bestScore) {
-                bestScore = score;
-                best = entity;
-            }
-        }
-        return best;
-    }
-
-    private static LivingEntity findLivingTarget(ServerPlayer player, double range, double minDot) {
-        ServerLevel level = player.serverLevel();
-        Vec3 eye = player.getEyePosition();
-        Vec3 look = player.getLookAngle();
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class,
-                player.getBoundingBox().inflate(range),
-                entity -> entity != player && entity.isAlive() && !(entity instanceof Player));
-
-        LivingEntity best = null;
-        double bestScore = -1.0D;
-        for (LivingEntity entity : entities) {
-            Vec3 center = entity.getBoundingBox().getCenter();
-            Vec3 to = center.subtract(eye);
-            double distance = to.length();
-            if (distance < 0.1D || distance > range) {
-                continue;
-            }
-            double dot = to.scale(1.0D / distance).dot(look);
-            if (dot < minDot) {
-                continue;
-            }
-            double score = dot - distance * 0.01D;
-            if (score > bestScore) {
-                bestScore = score;
-                best = entity;
-            }
-        }
-        return best;
-    }
-
-    private static AgeableMob findBabyAnimal(ServerPlayer player, double range) {
-        ServerLevel level = player.serverLevel();
-        Vec3 eye = player.getEyePosition();
-        Vec3 look = player.getLookAngle();
-        List<AgeableMob> babies = level.getEntitiesOfClass(AgeableMob.class,
-                player.getBoundingBox().inflate(range),
-                baby -> baby.isBaby() && baby.isAlive());
-
-        AgeableMob best = null;
-        double bestScore = -1.0D;
-        for (AgeableMob baby : babies) {
-            Vec3 center = baby.getBoundingBox().getCenter();
-            Vec3 to = center.subtract(eye);
-            double distance = to.length();
-            if (distance < 0.1D || distance > range) {
-                continue;
-            }
-            double dot = to.scale(1.0D / distance).dot(look);
-            if (dot < 0.45D) {
-                continue;
-            }
-            double score = dot - distance * 0.01D;
-            if (score > bestScore) {
-                bestScore = score;
-                best = baby;
-            }
-        }
-        return best;
-    }
-
 }
