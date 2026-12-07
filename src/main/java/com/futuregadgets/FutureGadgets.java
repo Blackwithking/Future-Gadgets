@@ -1,5 +1,6 @@
 package com.futuregadgets;
 
+import com.futuregadgets.gadget.GadgetRegistry;
 import com.futuregadgets.network.ModNetwork;
 import com.futuregadgets.registry.ModBlockEntities;
 import com.futuregadgets.registry.ModBlocks;
@@ -25,6 +26,8 @@ public final class FutureGadgets {
         ModBlockEntities.register(modBus);
         ModEntities.register(modBus);
         ModNetwork.register();
+        // Gadget 框架一致性自检:Wave 1 注册表为空,仅记录警告
+        GadgetRegistry.selfCheck();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         LOGGER.info("Future Gadgets loading");
     }
