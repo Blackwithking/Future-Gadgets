@@ -6,6 +6,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.Level;
+import com.futuregadgets.gadget.Gadget;
+import com.futuregadgets.gadget.GadgetRegistry;
 import com.futuregadgets.network.AdaptationStatePacket;
 import com.futuregadgets.network.ModNetwork;
 
@@ -159,8 +161,16 @@ public final class UtilityStates {
     }
 
     private static void clearAllEffects(ServerPlayer player) {
+        // 隐身斗篷实现 preservesEffect 后由注册表统一判定豁免
         for (MobEffectInstance effect : new ArrayList<>(player.getActiveEffects())) {
-            if (effect.getEffect() == MobEffects.INVISIBILITY && CloakManager.isHidden(player)) {
+            boolean preserved = false;
+            for (Gadget gadget : GadgetRegistry.all()) {
+                if (gadget.preservesEffect(player, effect)) {
+                    preserved = true;
+                    break;
+                }
+            }
+            if (preserved) {
                 continue;
             }
             player.removeEffect(effect.getEffect());
