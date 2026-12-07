@@ -193,6 +193,12 @@ public final class AnywhereDoorManager {
             fail(player, "message.futuregadgets.anywhere_door_invalid");
             return;
         }
+        if (!targetLevel.hasChunksAt(partner.pos().offset(-1, -1, -1), partner.pos().offset(1, 2, 1))
+                || !isWithinDoorFootprint(targetLevel, partner.pos())) {
+            door.setPartner(null);
+            fail(player, "message.futuregadgets.anywhere_door_invalid");
+            return;
+        }
 
         BlockEntity targetEntity = targetLevel.getBlockEntity(partner.pos());
         if (!(targetEntity instanceof AnywhereDoorBlockEntity targetDoor)
@@ -239,6 +245,18 @@ public final class AnywhereDoorManager {
             return;
         }
         BlockPos arrival = new BlockPos(x, y, z);
+        if (!isWithinDoorFootprint(targetLevel, arrival)) {
+            fail(player, "message.futuregadgets.anywhere_door_invalid");
+            return;
+        }
+        if (!targetLevel.hasChunksAt(arrival.offset(-1, -1, -1), arrival.offset(1, 2, 1))) {
+            fail(player, "message.futuregadgets.anywhere_door_invalid");
+            return;
+        }
+        if (!isOldPartnerChunkLoaded(server, door)) {
+            fail(player, "message.futuregadgets.anywhere_door_invalid");
+            return;
+        }
         if (!hasGroundBelow(targetLevel, arrival)) {
             fail(player, "message.futuregadgets.anywhere_door_void");
             return;
@@ -370,21 +388,37 @@ public final class AnywhereDoorManager {
 
     @Nullable
     private static BlockPos forceDoorSpot(ServerLevel level, BlockPos arrival) {
-        int minY = level.getMinBuildHeight();
-        int maxY = level.getMaxBuildHeight() - 2;
         int[][] offsets = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
         for (int[] offset : offsets) {
             BlockPos pos = arrival.offset(offset[0], 0, offset[1]);
-            if (pos.getY() < minY || pos.getY() > maxY) {
-                continue;
-            }
-            level.destroyBlock(pos, false);
-            level.destroyBlock(pos.above(), false);
-            if (level.getBlockState(pos).canBeReplaced() && level.getBlockState(pos.above()).canBeReplaced()) {
+            BlockState state = level.getBlockState(pos);
+            BlockState above = level.getBlockState(pos.above());
+            if (canReplaceForDoor(level, pos, state) && canReplaceForDoor(level, pos.above(), above)) {
                 return pos;
             }
         }
         return null;
+    }
+
+    private static boolean canReplaceForDoor(ServerLevel level, BlockPos pos, BlockState state) {
+        return !state.hasBlockEntity()
+                && state.getFluidState().isEmpty()
+                && state.getDestroySpeed(level, pos) >= 0.0F
+                && state.canBeReplaced();
+    }
+
+    private static boolean isWithinDoorFootprint(ServerLevel level, BlockPos arrival) {
+        return level.getWorldBorder().isWithinBounds(arrival.offset(-1, 0, -1))
+                && level.getWorldBorder().isWithinBounds(arrival.offset(1, 0, 1));
+    }
+
+    private static boolean isOldPartnerChunkLoaded(MinecraftServer server, AnywhereDoorBlockEntity door) {
+        PortalRef partner = door.getPartner();
+        if (partner == null) {
+            return true;
+        }
+        ServerLevel partnerLevel = server.getLevel(partner.dimensionKey());
+        return partnerLevel != null && partnerLevel.hasChunkAt(partner.pos());
     }
 
     private static boolean canPlaceDoorAt(ServerLevel level, BlockPos pos, BlockPos arrival) {
@@ -510,7 +544,7 @@ public final class AnywhereDoorManager {
             return false;
         }
         ServerLevel level = server.getLevel(ref.dimensionKey());
-        if (level == null) {
+        if (level == null || !level.hasChunkAt(ref.pos())) {
             return false;
         }
         BlockState state = level.getBlockState(ref.pos());

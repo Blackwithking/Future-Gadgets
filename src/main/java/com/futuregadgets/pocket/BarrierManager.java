@@ -31,6 +31,7 @@ public final class BarrierManager {
     /** 判定球球心相对玩家脚底的高度，与渲染球心一致，让壳对称笼罩全身。 */
     public static final double CENTER_Y_OFFSET = 1.0D;
     private static final int ENERGY_PER_TICK = 2;
+    private static final int MAX_BREAKS_PER_TICK = 8;
 
     private static final Map<UUID, BarrierFilter> FILTERS = new HashMap<>();
     private static final Set<UUID> ACTIVE = new HashSet<>();
@@ -95,8 +96,9 @@ public final class BarrierManager {
                 deactivate(player, "message.futuregadgets.barrier_empty", false);
                 return;
             }
+            // Persist every tick's drain before the next getData() reloads NBT.
+            PocketHelper.save(player, data);
             if (player.tickCount % 20 == 0) {
-                PocketHelper.save(player, data);
                 PocketHelper.sync(player);
             }
         }
@@ -196,6 +198,9 @@ public final class BarrierManager {
         candidates.sort(Comparator.comparingDouble(pos -> pos.distSqr(center)));
         int broken = 0;
         for (BlockPos pos : candidates) {
+            if (broken >= MAX_BREAKS_PER_TICK) {
+                break;
+            }
             if (level.destroyBlock(pos, true, player)) {
                 broken++;
             }

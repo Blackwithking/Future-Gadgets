@@ -1,9 +1,11 @@
 package com.futuregadgets.pocket;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.Level;
 import com.futuregadgets.network.AdaptationStatePacket;
 import com.futuregadgets.network.ModNetwork;
 
@@ -23,7 +25,8 @@ public final class UtilityStates {
     private UtilityStates() {
     }
 
-    public record FloatState(int level, double x, double y, double z, long expiresAt) {
+    public record FloatState(int level, double x, double y, double z, long expiresAt,
+                             ResourceKey<Level> dimension) {
     }
 
     public static FloatState getFloat(ServerPlayer player) {
@@ -46,7 +49,8 @@ public final class UtilityStates {
         int level = current == null ? 1 : current.level() + 1;
         double baseY = current == null ? player.getY() : current.y();
         double targetY = baseY + 1.0D;
-        FLOATS.put(uuid, new FloatState(level, player.getX(), targetY, player.getZ(), now + FLOAT_DURATION_TICKS));
+        FLOATS.put(uuid, new FloatState(level, player.getX(), targetY, player.getZ(),
+                now + FLOAT_DURATION_TICKS, player.level().dimension()));
         player.setNoGravity(true);
         player.setDeltaMovement(0.0D, 0.0D, 0.0D);
         player.displayClientMessage(
@@ -71,7 +75,8 @@ public final class UtilityStates {
                 current.x(),
                 current.y() - 1.0D,
                 current.z(),
-                current.expiresAt()));
+                current.expiresAt(),
+                current.dimension()));
         player.displayClientMessage(
                 Component.translatable("message.futuregadgets.floating_pill_layer_removed",
                         current.level() - 1), true);
@@ -84,7 +89,8 @@ public final class UtilityStates {
         if (state == null) {
             return;
         }
-        if (!player.isAlive() || now >= state.expiresAt()) {
+        if (!player.isAlive() || now >= state.expiresAt()
+                || !player.level().dimension().equals(state.dimension())) {
             stopFloat(player);
             return;
         }

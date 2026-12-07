@@ -4,7 +4,6 @@ import com.futuregadgets.Config;
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.network.ModNetwork;
 import com.futuregadgets.network.OpenPocketPacket;
-import com.futuregadgets.network.SyncPocketPacket;
 import com.futuregadgets.pocket.PocketData;
 import com.futuregadgets.pocket.PocketHelper;
 import net.minecraft.ChatFormatting;
@@ -30,13 +29,16 @@ public class FourDimensionalPocketItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
-            PocketData data = PocketData.get(stack);
+            PocketData data = PocketHelper.getData(serverPlayer, stack);
+            if (data == null) {
+                return InteractionResultHolder.fail(stack);
+            }
             if (!PocketHelper.isBoundTo(serverPlayer, data)) {
                 serverPlayer.displayClientMessage(Component.translatable("message.futuregadgets.not_owner"), true);
                 return InteractionResultHolder.fail(stack);
             }
-            data.save(stack);
-            ModNetwork.sendToPlayer(serverPlayer, SyncPocketPacket.from(data, serverPlayer.serverLevel().getGameTime()));
+            PocketHelper.save(serverPlayer, data);
+            PocketHelper.sync(serverPlayer);
             ModNetwork.sendToPlayer(serverPlayer, new OpenPocketPacket(false));
         }
         return InteractionResultHolder.success(stack);

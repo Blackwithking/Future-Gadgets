@@ -6,7 +6,6 @@ import com.futuregadgets.pocket.PocketData;
 import com.futuregadgets.pocket.PocketHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
@@ -25,12 +24,11 @@ public record RequestBarrierFilterPacket() {
             if (player == null) {
                 return;
             }
-            ItemStack pocket = PocketHelper.findPocket(player);
-            if (pocket.isEmpty()) {
+            PocketData data = PocketHelper.getData(player);
+            if (data == null) {
                 PocketHelper.feedback(player, "message.futuregadgets.no_pocket", false);
                 return;
             }
-            PocketData data = PocketData.get(pocket);
             if (!PocketHelper.isBoundTo(player, data)) {
                 PocketHelper.feedback(player, "message.futuregadgets.not_owner", false);
                 return;

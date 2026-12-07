@@ -29,11 +29,6 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -47,15 +42,8 @@ public final class GadgetUseHandler {
     }
 
     public static boolean toggleHead(ServerPlayer player, PocketData data, GadgetType type) {
-        if (data.isActive(type)) {
-            data.clearActive(type);
-            if (type == GadgetType.BAMBOO_COPTER) {
-                FlightHelper.revoke(player);
-            }
-            PocketHelper.feedback(player, type == GadgetType.BAMBOO_COPTER
-                    ? "message.futuregadgets.copter_off"
-                    : "message.futuregadgets.stone_off", true);
-        } else {
+        boolean enabling = !data.isActive(type);
+        if (enabling) {
             data.setActive(type);
             if (type == GadgetType.STONE_HAT) {
                 CommonEvents.clearStoneHatAggro(player);
@@ -63,6 +51,17 @@ public final class GadgetUseHandler {
             PocketHelper.feedback(player, type == GadgetType.BAMBOO_COPTER
                     ? "message.futuregadgets.copter_on"
                     : "message.futuregadgets.stone_on", true);
+        } else {
+            data.clearActive(type);
+            if (type == GadgetType.BAMBOO_COPTER) {
+                FlightHelper.revoke(player);
+            }
+            PocketHelper.feedback(player, type == GadgetType.BAMBOO_COPTER
+                    ? "message.futuregadgets.copter_off"
+                    : "message.futuregadgets.stone_off", true);
+        }
+        if (type == GadgetType.BAMBOO_COPTER) {
+            FlightHelper.setEnabled(player, enabling);
         }
         return true;
     }
@@ -133,12 +132,12 @@ public final class GadgetUseHandler {
     }
 
     public static boolean timeCloth(ServerPlayer player, PocketData data, long now) {
-        boolean creative = player.isCreative() || player.isSpectator();
-        if (!creative && !data.spendEnergy(GadgetType.TIME_CLOTH.energyCost())) {
-            PocketHelper.feedback(player, "message.futuregadgets.no_energy", false);
+        if (TimeClothManager.hasActiveJob(player)) {
+            PocketHelper.feedback(player, "message.futuregadgets.time_cloth_fail", false);
             return false;
         }
 
+        boolean creative = player.isCreative() || player.isSpectator();
         ServerLevel level = player.serverLevel();
         HitResult hit = player.pick(6.0D, 0.0F, false);
 
@@ -152,46 +151,57 @@ public final class GadgetUseHandler {
             baby = findBabyAnimal(player, 5.0D);
         }
 
-        boolean success = false;
-        Vec3 effectPos = null;
+        BlockPos blockTarget = null;
+        ItemStack repairTarget = ItemStack.EMPTY;
+        if (baby == null) {
+            if (hit instanceof BlockHitResult blockHit) {
+                blockTarget = blockHit.getBlockPos();
+                if (!TimeClothManager.canAccelerate(level, blockTarget)) {
+                    PocketHelper.feedback(player, "message.futuregadgets.time_cloth_fail", false);
+                    return false;
+                }
+            } else {
+                ItemStack offhand = player.getOffhandItem();
+                if (!offhand.isDamageableItem() || offhand.getDamageValue() <= 0) {
+                    PocketHelper.feedback(player, "message.futuregadgets.time_cloth_fail", false);
+                    return false;
+                }
+                repairTarget = offhand;
+            }
+        }
 
+        if (!creative && !data.spendEnergy(GadgetType.TIME_CLOTH.energyCost())) {
+            PocketHelper.feedback(player, "message.futuregadgets.no_energy", false);
+            return false;
+        }
+
+        Vec3 effectPos;
         if (baby != null) {
             baby.setBaby(false);
             effectPos = baby.getBoundingBox().getCenter();
-            success = true;
-        } else if (hit instanceof BlockHitResult blockHit) {
-            BlockPos pos = blockHit.getBlockPos();
-            if (accelerateBlock(level, pos, Config.timeClothTicks)) {
-                effectPos = Vec3.atCenterOf(pos);
-                success = true;
+        } else if (blockTarget != null) {
+            if (!TimeClothManager.start(player, level, blockTarget, Config.timeClothTicks)) {
+                PocketHelper.feedback(player, "message.futuregadgets.time_cloth_fail", false);
+                return false;
             }
+            effectPos = Vec3.atCenterOf(blockTarget);
         } else {
-            ItemStack offhand = player.getOffhandItem();
-            if (offhand.isDamageableItem() && offhand.getDamageValue() > 0) {
-                int repair = Math.max(1, offhand.getMaxDamage() / 4);
-                offhand.setDamageValue(Math.max(0, offhand.getDamageValue() - repair));
-                effectPos = player.position().add(0.0D, 1.0D, 0.0D);
-                success = true;
-            }
+            int repair = Math.max(1, repairTarget.getMaxDamage() / 4);
+            repairTarget.setDamageValue(Math.max(0, repairTarget.getDamageValue() - repair));
+            effectPos = player.position().add(0.0D, 1.0D, 0.0D);
         }
 
-        if (success) {
-            if (!creative) {
-                data.setCooldown(GadgetType.TIME_CLOTH, now + Config.timeClothCooldown);
-            }
-            if (effectPos != null) {
-                level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
-                        effectPos.x, effectPos.y, effectPos.z,
-                        12, 0.3D, 0.3D, 0.3D, 0.0D);
-                spawnTimeRipple(player, level, effectPos);
-            }
-            level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.8F, 1.2F);
-            PocketHelper.feedback(player, "message.futuregadgets.time_cloth_used", true);
-        } else {
-            PocketHelper.feedback(player, "message.futuregadgets.time_cloth_fail", false);
+        if (!creative) {
+            data.setCooldown(GadgetType.TIME_CLOTH, now + Config.timeClothCooldown);
         }
-        return success;
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                effectPos.x, effectPos.y, effectPos.z,
+                12, 0.3D, 0.3D, 0.3D, 0.0D);
+        spawnTimeRipple(player, level, effectPos);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.8F, 1.2F);
+        PocketHelper.feedback(player, "message.futuregadgets.time_cloth_used", true);
+        return true;
     }
 
     public static boolean floatingPill(ServerPlayer player, PocketData data, long now) {
@@ -707,53 +717,4 @@ public final class GadgetUseHandler {
         return best;
     }
 
-    @SuppressWarnings("unchecked")
-    private static boolean accelerateBlock(ServerLevel level, BlockPos pos, int ticks) {
-        BlockState state = level.getBlockState(pos);
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        BlockEntityTicker<BlockEntity> ticker = null;
-        if (blockEntity != null) {
-            ticker = state.getTicker(level, (BlockEntityType<BlockEntity>) blockEntity.getType());
-        }
-
-        if (ticker == null && !state.isRandomlyTicking()) {
-            if (state.getBlock() instanceof BonemealableBlock bonemeal
-                    && bonemeal.isValidBonemealTarget(level, pos, state, false)) {
-                for (int i = 0; i < 3; i++) {
-                    if (bonemeal.isBonemealSuccess(level, level.random, pos, state)) {
-                        bonemeal.performBonemeal(level, level.random, pos, state);
-                    }
-                    state = level.getBlockState(pos);
-                    if (!(state.getBlock() instanceof BonemealableBlock)) {
-                        break;
-                    }
-                }
-                return true;
-            }
-            return false;
-        }
-
-        for (int i = 0; i < ticks; i++) {
-            if (ticker != null) {
-                ticker.tick(level, pos, state, blockEntity);
-            } else {
-                state.randomTick(level, pos, level.random);
-            }
-
-            if (i % 20 == 19) {
-                BlockState newState = level.getBlockState(pos);
-                if (newState != state) {
-                    state = newState;
-                    blockEntity = level.getBlockEntity(pos);
-                    ticker = blockEntity == null
-                            ? null
-                            : state.getTicker(level, (BlockEntityType<BlockEntity>) blockEntity.getType());
-                    if (ticker == null && !state.isRandomlyTicking()) {
-                        break;
-                    }
-                }
-            }
-        }
-        return true;
-    }
 }

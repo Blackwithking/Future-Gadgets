@@ -3,7 +3,6 @@ package com.futuregadgets.pocket;
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.network.FeedbackPacket;
 import com.futuregadgets.network.ModNetwork;
-import com.futuregadgets.network.SyncPocketPacket;
 import com.futuregadgets.registry.ModItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -32,8 +31,12 @@ public final class PocketHelper {
 
     @Nullable
     public static PocketData getData(Player player) {
-        ItemStack pocket = findPocket(player);
-        return pocket.isEmpty() ? null : PocketData.get(pocket);
+        return PocketService.getData(player);
+    }
+
+    @Nullable
+    public static PocketData getData(Player player, ItemStack pocket) {
+        return PocketService.getData(player, pocket);
     }
 
     public static boolean isBoundTo(Player player, PocketData data) {
@@ -61,19 +64,19 @@ public final class PocketHelper {
     }
 
     public static void save(Player player, PocketData data) {
-        ItemStack pocket = findPocket(player);
-        if (!pocket.isEmpty()) {
-            data.save(pocket);
-        }
+        PocketService.save(player, data);
     }
 
     public static void sync(ServerPlayer player) {
-        ItemStack pocket = findPocket(player);
-        if (pocket.isEmpty()) {
-            return;
-        }
-        PocketData data = PocketData.get(pocket);
-        ModNetwork.sendToPlayer(player, SyncPocketPacket.from(data, player.serverLevel().getGameTime()));
+        PocketService.sync(player);
+    }
+
+    public static void clear(Player player) {
+        PocketService.clear(player);
+    }
+
+    public static void clearAll() {
+        PocketService.clearAll();
     }
 
     public static void feedback(ServerPlayer player, String messageKey, boolean success) {
@@ -81,12 +84,11 @@ public final class PocketHelper {
     }
 
     public static boolean selectGadget(ServerPlayer player, GadgetType type) {
-        ItemStack pocket = findPocket(player);
-        if (pocket.isEmpty()) {
+        PocketData data = getData(player);
+        if (data == null) {
             feedback(player, "message.futuregadgets.no_pocket", false);
             return false;
         }
-        PocketData data = PocketData.get(pocket);
         if (!isBoundTo(player, data)) {
             feedback(player, "message.futuregadgets.not_owner", false);
             return false;
@@ -97,20 +99,18 @@ public final class PocketHelper {
         }
         if (!data.isSelected(type)) {
             data.setSelected(type);
-            data.save(pocket);
+            save(player, data);
             sync(player);
         }
         return true;
     }
 
     public static boolean useGadget(ServerPlayer player, GadgetType type) {
-        ItemStack pocket = findPocket(player);
-        if (pocket.isEmpty()) {
+        PocketData data = getData(player);
+        if (data == null) {
             feedback(player, "message.futuregadgets.no_pocket", false);
             return false;
         }
-
-        PocketData data = PocketData.get(pocket);
         if (!isBoundTo(player, data)) {
             feedback(player, "message.futuregadgets.not_owner", false);
             return false;
@@ -121,9 +121,12 @@ public final class PocketHelper {
             return false;
         }
 
+        // Keep the original selection-before-cooldown behavior. This may
+        // write selection twice on a successful first use, but avoids
+        // changing what the player has selected when a later check fails.
         if (!data.isSelected(type)) {
             data.setSelected(type);
-            data.save(pocket);
+            save(player, data);
             sync(player);
         }
 
@@ -154,20 +157,18 @@ public final class PocketHelper {
                 CloakManager.reveal(player);
             }
             data.setSelected(type);
-            data.save(pocket);
+            save(player, data);
             sync(player);
         }
         return success;
     }
 
     public static boolean unlockFromItem(ServerPlayer player, GadgetType type) {
-        ItemStack pocket = findPocket(player);
-        if (pocket.isEmpty()) {
+        PocketData data = getData(player);
+        if (data == null) {
             feedback(player, "message.futuregadgets.no_pocket", false);
             return false;
         }
-
-        PocketData data = PocketData.get(pocket);
         if (!isBoundTo(player, data)) {
             feedback(player, "message.futuregadgets.not_owner", false);
             return false;
@@ -178,7 +179,7 @@ public final class PocketHelper {
         } else {
             data.unlock(type);
         }
-        data.save(pocket);
+        save(player, data);
         sync(player);
         feedback(player, "message.futuregadgets.unlocked", true);
         return true;

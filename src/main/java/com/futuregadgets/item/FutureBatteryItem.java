@@ -26,18 +26,17 @@ public class FutureBatteryItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
-            ItemStack pocket = PocketHelper.findPocket(serverPlayer);
-            if (pocket.isEmpty()) {
+            PocketData data = PocketHelper.getData(serverPlayer);
+            if (data == null) {
                 serverPlayer.displayClientMessage(Component.translatable("message.futuregadgets.no_pocket"), true);
                 return InteractionResultHolder.fail(stack);
             }
-            PocketData data = PocketData.get(pocket);
             if (data.getEnergy() >= Config.pocketCapacity) {
                 serverPlayer.displayClientMessage(Component.translatable("message.futuregadgets.pocket_full"), true);
                 return InteractionResultHolder.fail(stack);
             }
             data.addEnergy(2500);
-            data.save(pocket);
+            PocketHelper.save(serverPlayer, data);
             stack.shrink(1);
             PocketHelper.sync(serverPlayer);
             serverPlayer.displayClientMessage(Component.translatable("message.futuregadgets.battery_used"), true);

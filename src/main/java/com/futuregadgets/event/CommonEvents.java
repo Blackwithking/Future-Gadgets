@@ -14,6 +14,7 @@ import com.futuregadgets.pocket.CloakManager;
 import com.futuregadgets.pocket.FlightHelper;
 import com.futuregadgets.pocket.PocketData;
 import com.futuregadgets.pocket.PocketHelper;
+import com.futuregadgets.pocket.TimeClothManager;
 import com.futuregadgets.pocket.TrackingManager;
 import com.futuregadgets.pocket.UtilityStates;
 import com.futuregadgets.registry.ModItems;
@@ -58,12 +59,6 @@ public final class CommonEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase == TickEvent.Phase.START) {
-            if (event.player instanceof ServerPlayer startPlayer && !startPlayer.level().isClientSide) {
-                UtilityStates.tickAdaptation(startPlayer, startPlayer.serverLevel().getGameTime());
-            }
-            return;
-        }
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
@@ -311,12 +306,11 @@ public final class CommonEvents {
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("unlockall").executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
-                    ItemStack pocket = PocketHelper.findPocket(player);
-                    if (pocket.isEmpty()) {
+                    PocketData data = PocketHelper.getData(player);
+                    if (data == null) {
                         context.getSource().sendFailure(Component.translatable("message.futuregadgets.no_pocket"));
                         return 0;
                     }
-                    PocketData data = PocketData.get(pocket);
                     if (!PocketHelper.isBoundTo(player, data)) {
                         context.getSource().sendFailure(Component.translatable("message.futuregadgets.not_owner"));
                         return 0;
@@ -324,7 +318,7 @@ public final class CommonEvents {
                     for (GadgetType type : GadgetType.values()) {
                         data.unlock(type);
                     }
-                    data.save(pocket);
+                    PocketHelper.save(player, data);
                     PocketHelper.sync(player);
                     context.getSource().sendSuccess(
                             () -> Component.translatable("message.futuregadgets.unlock_all"), true);
@@ -338,12 +332,10 @@ public final class CommonEvents {
     }
 
     private static void absorbCraftedGadget(ServerPlayer player, GadgetType type) {
-        ItemStack pocket = PocketHelper.findPocket(player);
-        if (pocket.isEmpty()) {
+        PocketData data = PocketHelper.getData(player);
+        if (data == null) {
             return;
         }
-
-        PocketData data = PocketData.get(pocket);
         if (!PocketHelper.isBoundTo(player, data)) {
             return;
         }
@@ -372,7 +364,7 @@ public final class CommonEvents {
         } else {
             data.unlock(type);
         }
-        data.save(pocket);
+        PocketHelper.save(player, data);
         PocketHelper.sync(player);
         PocketHelper.feedback(player, "message.futuregadgets.unlocked", true);
     }
@@ -422,6 +414,8 @@ public final class CommonEvents {
             TrackingManager.clear(player.getUUID());
             BarrierManager.clear(player.getUUID());
             CharmedMobs.clear(player.getUUID());
+            TimeClothManager.clear(player.getUUID());
+            PocketHelper.clear(player);
         }
         UUID uuid = event.getEntity().getUUID();
         PROVOKED_UNTIL.remove(uuid);
@@ -437,6 +431,9 @@ public final class CommonEvents {
             TrackingManager.clear(player.getUUID());
             BarrierManager.clear(player.getUUID());
             CharmedMobs.clear(player.getUUID());
+            TimeClothManager.clear(player.getUUID());
+            PROVOKED_UNTIL.remove(player.getUUID());
+            PocketHelper.clear(player);
             if (event.getOriginal() instanceof ServerPlayer original) {
                 AnywhereDoorManager.copyRefs(original, player);
                 BambooHorseManager.copyRefs(original, player);
@@ -453,5 +450,7 @@ public final class CommonEvents {
         TrackingManager.clearAll();
         BarrierManager.clearAll();
         CharmedMobs.clearAll();
+        TimeClothManager.clearAll();
+        PocketHelper.clearAll();
     }
 }
