@@ -49,6 +49,10 @@ public final class StoneHatGadget implements Gadget, StatefulGadget {
      */
     @Override
     public void onPlayerTick(ServerPlayer player, PocketData data, long now) {
+        // 口袋数据缺失时跳过,与原版 data != null 守卫一致。
+        if (data == null) {
+            return;
+        }
         if (data.isActive(GadgetType.STONE_HAT)) {
             boolean active = true;
             if (!player.isCreative() && !player.isSpectator()) {

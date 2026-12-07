@@ -5,6 +5,8 @@ import com.futuregadgets.gadget.Gadget;
 import com.futuregadgets.gadget.GadgetContext;
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.gadget.GadgetTargeting;
+import com.futuregadgets.gadget.StatefulGadget;
+import com.futuregadgets.pocket.PocketData;
 import com.futuregadgets.pocket.TimeClothManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,10 +25,11 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * 时间包袱皮:催熟视线内幼年动物、加速作物/熔炉类方块,或修复副手物品。
- * 后续加速任务由 {@link TimeClothManager} 自行调度,无 tick 钩子,实现普通 {@link Gadget}。
+ * 后续加速任务由 {@link TimeClothManager} 自行调度,无 tick 逻辑;
+ * 实现 {@link StatefulGadget} 以便接入登出/停服时的任务清理。
  * 逻辑迁自 GadgetUseHandler.timeCloth,语句顺序保持一致。
  */
-public class TimeClothGadget implements Gadget {
+public class TimeClothGadget implements Gadget, StatefulGadget {
     @Override
     public GadgetType type() {
         return GadgetType.TIME_CLOTH;
@@ -104,6 +107,28 @@ public class TimeClothGadget implements Gadget {
                 SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.8F, 1.2F);
         ctx.feedback("message.futuregadgets.time_cloth_used", true);
         return true;
+    }
+
+    /** 时间包袱皮任务由 TimeClothManager 自调度,无 tick 逻辑。 */
+    @Override
+    public void onPlayerTick(ServerPlayer player, PocketData data, long now) {
+        // 时间包袱皮任务由 TimeClothManager 自调度,无 tick 逻辑。
+    }
+
+    /** 空 tick 无需逐 tick 调用,按 20 tick 节流。 */
+    @Override
+    public int tickInterval() {
+        return 20;
+    }
+
+    @Override
+    public void onLogout(ServerPlayer player) {
+        TimeClothManager.clear(player.getUUID());
+    }
+
+    @Override
+    public void onServerStop() {
+        TimeClothManager.clearAll();
     }
 
     // 临时复制:原 spawnTimeRipple 仍保留在 GadgetUseHandler 中,

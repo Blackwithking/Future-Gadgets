@@ -1,9 +1,9 @@
 package com.futuregadgets.event;
 
 import com.futuregadgets.FutureGadgets;
+import com.futuregadgets.gadget.GadgetRegistry;
 import com.futuregadgets.gadget.GadgetType;
-import com.futuregadgets.network.BarrierStatePacket;
-import com.futuregadgets.network.CloakStatePacket;
+import com.futuregadgets.gadget.StatefulGadget;
 import com.futuregadgets.network.ModNetwork;
 import com.futuregadgets.network.OpenRadarMapPacket;
 import com.futuregadgets.pocket.AnywhereDoorManager;
@@ -14,8 +14,6 @@ import com.futuregadgets.pocket.CloakManager;
 import com.futuregadgets.pocket.FlightHelper;
 import com.futuregadgets.pocket.PocketData;
 import com.futuregadgets.pocket.PocketHelper;
-import com.futuregadgets.pocket.TimeClothManager;
-import com.futuregadgets.pocket.TrackingManager;
 import com.futuregadgets.pocket.UtilityStates;
 import com.futuregadgets.registry.ModItems;
 import net.minecraft.commands.Commands;
@@ -66,38 +64,13 @@ public final class CommonEvents {
             return;
         }
 
-        FlightHelper.tick(player);
+        // 总派发:tickInterval=20 的道具(石头帽/斗篷/饭团)对应原每 20 tick 结算;
+        // data 为 null 时由各道具自守卫(斗篷→clearIfCloaked,石头帽→跳过,其余不依赖 data)。
         long now = player.serverLevel().getGameTime();
-        UtilityStates.tickFloat(player, now);
-        UtilityStates.tickAdaptation(player, now);
-        BarrierManager.tick(player);
-        TrackingManager.tick(player, now);
-
-        if (player.tickCount % 20 == 0) {
-            PocketData data = PocketHelper.getData(player);
-            if (data != null) {
-                CloakManager.tick(player, data, now);
-            } else {
-                CloakManager.clearIfCloaked(player);
-            }
-            CharmedMobs.tick(player);
-            if (data != null && data.isActive(GadgetType.STONE_HAT)) {
-                boolean active = true;
-                if (!player.isCreative() && !player.isSpectator()) {
-                    if (!data.spendEnergy(5)) {
-                        data.clearActive(GadgetType.STONE_HAT);
-                        PocketHelper.save(player, data);
-                        PocketHelper.sync(player);
-                        PocketHelper.feedback(player, "message.futuregadgets.stone_empty", false);
-                        active = false;
-                    } else {
-                        PocketHelper.save(player, data);
-                        PocketHelper.sync(player);
-                    }
-                }
-                if (active) {
-                    clearStoneHatAggro(player);
-                }
+        PocketData data = PocketHelper.getData(player);
+        for (StatefulGadget gadget : GadgetRegistry.stateful()) {
+            if (player.tickCount % gadget.tickInterval() == 0) {
+                gadget.onPlayerTick(player, data, now);
             }
         }
     }
@@ -293,10 +266,10 @@ public final class CommonEvents {
     public static void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getEntity() instanceof ServerPlayer viewer
                 && event.getTarget() instanceof ServerPlayer target) {
-            if (BarrierManager.isActive(target)) {
-                ModNetwork.sendToPlayer(viewer, new BarrierStatePacket(target.getUUID(), true));
+            // 各道具自行向观察者补发可见状态(壁垒球仅生效时发,斗篷每次必发)。
+            for (StatefulGadget gadget : GadgetRegistry.stateful()) {
+                gadget.onStartTracking(viewer, target);
             }
-            ModNetwork.sendToPlayer(viewer, new CloakStatePacket(target.getUUID(), CloakManager.isHidden(target)));
         }
     }
 
@@ -369,6 +342,11 @@ public final class CommonEvents {
         PocketHelper.feedback(player, "message.futuregadgets.unlocked", true);
     }
 
+    /**
+     * 石头帽仇恨清理。原供 GadgetUseHandler.toggleHead 调用,该调用已随兄弟 lane 删除;
+     * 目前仍有 {@code StoneHatGadget.onUse} 直呼本方法,故原方法保留至该调用改指向
+     * StoneHatGadget 本地副本后再删。
+     */
     public static void clearStoneHatAggro(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         List<Mob> mobs = level.getEntitiesOfClass(Mob.class,
@@ -408,35 +386,43 @@ public final class CommonEvents {
     @SubscribeEvent
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            FlightHelper.revoke(player);
-            UtilityStates.clear(player);
-            CloakManager.clear(player);
-            TrackingManager.clear(player.getUUID());
-            BarrierManager.clear(player.getUUID());
-            CharmedMobs.clear(player.getUUID());
-            TimeClothManager.clear(player.getUUID());
+            // 生命周期总派发:各道具自行清理自己的玩家状态。
+            for (StatefulGadget gadget : GadgetRegistry.stateful()) {
+                gadget.onLogout(player);
+            }
             PocketHelper.clear(player);
         }
         UUID uuid = event.getEntity().getUUID();
         PROVOKED_UNTIL.remove(uuid);
+        // 竹蜻蜓 onLogout 只覆盖 revoke,静态 clear(uuid) 仍需在此清理。
         FlightHelper.clear(uuid);
     }
 
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            FlightHelper.revoke(player);
-            UtilityStates.clear(player);
-            CloakManager.clear(player);
-            TrackingManager.clear(player.getUUID());
-            BarrierManager.clear(player.getUUID());
-            CharmedMobs.clear(player.getUUID());
-            TimeClothManager.clear(player.getUUID());
+            // 死亡克隆的清理项与登出完全一致,直接复用 onLogout 派发。
+            for (StatefulGadget gadget : GadgetRegistry.stateful()) {
+                gadget.onLogout(player);
+            }
             PROVOKED_UNTIL.remove(player.getUUID());
             PocketHelper.clear(player);
             if (event.getOriginal() instanceof ServerPlayer original) {
+                // persistentData 引用迁移,与仇恨事件同等的有意直呼。
                 AnywhereDoorManager.copyRefs(original, player);
                 BambooHorseManager.copyRefs(original, player);
+            }
+        }
+    }
+
+    /**
+     * 维度切换总派发:框架承诺的迁移钩子,当前全部道具默认空操作。
+     */
+    @SubscribeEvent
+    public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && !player.level().isClientSide) {
+            for (StatefulGadget gadget : GadgetRegistry.stateful()) {
+                gadget.onDimensionChange(player);
             }
         }
     }
@@ -444,13 +430,10 @@ public final class CommonEvents {
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
         PROVOKED_UNTIL.clear();
-        FlightHelper.clearAll();
-        UtilityStates.clearAll();
-        CloakManager.clearAll();
-        TrackingManager.clearAll();
-        BarrierManager.clearAll();
-        CharmedMobs.clearAll();
-        TimeClothManager.clearAll();
+        // 服务器停止总派发:各道具自行清理全局状态。
+        for (StatefulGadget gadget : GadgetRegistry.stateful()) {
+            gadget.onServerStop();
+        }
         PocketHelper.clearAll();
     }
 }
