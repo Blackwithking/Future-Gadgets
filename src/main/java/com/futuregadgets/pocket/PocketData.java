@@ -171,11 +171,15 @@ public final class PocketData {
 
     /**
      * 竹蜻蜓和石头帽共用“头部”槽位；其它激活状态（如隐身斗篷）可以同时存在。
+     * 互斥由 exclusiveGroup 元数据驱动。
      */
     public void setActive(GadgetType type) {
-        if (type == GadgetType.BAMBOO_COPTER || type == GadgetType.STONE_HAT) {
-            this.active.remove(GadgetType.BAMBOO_COPTER.id());
-            this.active.remove(GadgetType.STONE_HAT.id());
+        String group = type.exclusiveGroup();
+        if (group != null) {
+            this.active.removeIf(id -> {
+                GadgetType other = GadgetType.byId(id);
+                return other != null && group.equals(other.exclusiveGroup());
+            });
         }
         this.active.add(type.id());
     }
