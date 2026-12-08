@@ -34,7 +34,7 @@ public final class FutureGadgets {
         GadgetRegistry.selfCheck();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         // 每道具配置 + 黑白名单(§2),与全局 Config 分开一个 spec 文件
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, GadgetConfig.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, GadgetConfig.SPEC, "futuregadgets-gadgets.toml");
         LOGGER.info("Future Gadgets loading");
     }
 }
