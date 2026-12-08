@@ -1,5 +1,6 @@
 package com.futuregadgets.pocket;
 
+import com.futuregadgets.gadget.GadgetConfig;
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.network.ModNetwork;
 import com.futuregadgets.network.PlayerGadgetStatePacket;
@@ -59,7 +60,7 @@ public final class BarrierManager {
         }
 
         boolean creative = player.isCreative() || player.isSpectator();
-        if (!creative && !data.spendEnergy(GadgetType.BARRIER_BALL.energyCost())) {
+        if (!creative && !data.spendEnergy(GadgetConfig.resolvedEnergy(GadgetType.BARRIER_BALL))) {
             PocketHelper.feedback(player, "message.futuregadgets.no_energy", false);
             return false;
         }

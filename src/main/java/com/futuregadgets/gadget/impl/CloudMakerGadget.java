@@ -38,7 +38,7 @@ public final class CloudMakerGadget implements Gadget {
             return false;
         }
 
-        if (!ctx.spendEnergy(ctx.type().energyCost())) {
+        if (!ctx.spendEnergy()) {
             return false;
         }
 

@@ -1,6 +1,7 @@
 package com.futuregadgets.event;
 
 import com.futuregadgets.FutureGadgets;
+import com.futuregadgets.gadget.GadgetConfig;
 import com.futuregadgets.gadget.GadgetRegistry;
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.gadget.StatefulGadget;
@@ -305,6 +306,10 @@ public final class CommonEvents {
     }
 
     private static void absorbCraftedGadget(ServerPlayer player, GadgetType type) {
+        // §2.4 被禁用道具制作后不吸收解锁(玩法层不存在)。
+        if (!GadgetConfig.isEnabled(type)) {
+            return;
+        }
         PocketData data = PocketHelper.getData(player);
         if (data == null) {
             return;

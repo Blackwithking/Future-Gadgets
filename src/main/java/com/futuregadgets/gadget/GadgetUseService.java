@@ -36,6 +36,12 @@ public final class GadgetUseService {
             PocketHelper.feedback(player, "message.futuregadgets.locked", false);
             return false;
         }
+        // §2.3 判定:被黑名单/白名单/每道具开关禁用的道具一律不可使用(§2.4 玩法层不存在),
+        // 创造模式也不放行——"禁用"对全体玩家生效。
+        if (!GadgetConfig.isEnabled(type)) {
+            PocketHelper.feedback(player, "message.futuregadgets.gadget_disabled", false);
+            return false;
+        }
 
         // 保持原版“先选中后冷却”的行为:首次使用成功时可能会把选中状态写两次,
         // 但能避免后续检查失败时改变玩家已选中的道具。

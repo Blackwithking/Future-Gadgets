@@ -1,6 +1,7 @@
 package com.futuregadgets.pocket;
 
 import com.futuregadgets.entity.BambooHorseEntity;
+import com.futuregadgets.gadget.GadgetConfig;
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.registry.ModEntities;
 import net.minecraft.core.particles.ParticleTypes;
@@ -39,7 +40,7 @@ public final class BambooHorseManager {
         }
 
         boolean creative = player.isCreative() || player.isSpectator();
-        if (!creative && !data.spendEnergy(GadgetType.BAMBOO_HORSE.energyCost())) {
+        if (!creative && !data.spendEnergy(GadgetConfig.resolvedEnergy(GadgetType.BAMBOO_HORSE))) {
             PocketHelper.feedback(player, "message.futuregadgets.no_energy", false);
             return false;
         }

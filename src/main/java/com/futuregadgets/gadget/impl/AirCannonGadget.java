@@ -1,6 +1,5 @@
 package com.futuregadgets.gadget.impl;
 
-import com.futuregadgets.Config;
 import com.futuregadgets.gadget.Gadget;
 import com.futuregadgets.gadget.GadgetContext;
 import com.futuregadgets.gadget.GadgetTargeting;
@@ -27,7 +26,7 @@ public final class AirCannonGadget implements Gadget {
 
     @Override
     public boolean onUse(GadgetContext ctx) {
-        if (!ctx.spendEnergy(ctx.type().energyCost())) {
+        if (!ctx.spendEnergy()) {
             return false;
         }
 
@@ -82,9 +81,8 @@ public final class AirCannonGadget implements Gadget {
 
         level.playSound(null, ctx.player().getX(), ctx.player().getY(), ctx.player().getZ(),
                 SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 0.8F, 1.3F);
-        if (!ctx.creative()) {
-            ctx.data().setCooldown(ctx.type(), ctx.now() + Config.airCannonCooldown);
-        }
+        // 冷却改用 GadgetConfig 解析值(默认值与原 Config 值一致)。
+        ctx.setCooldown();
         ctx.feedback("message.futuregadgets.air_cannon_fired", true);
         return true;
     }

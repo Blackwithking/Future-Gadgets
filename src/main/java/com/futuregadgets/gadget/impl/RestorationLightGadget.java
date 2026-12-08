@@ -42,7 +42,7 @@ public final class RestorationLightGadget implements Gadget {
                 ctx.feedback("message.futuregadgets.restoration_light_no_recipe", false);
                 return false;
             }
-            if (!ctx.spendEnergy(ctx.type().energyCost())) {
+            if (!ctx.spendEnergy()) {
                 return false;
             }
             applyReverseCraft(ctx.player(), itemTarget, entry);
@@ -63,7 +63,7 @@ public final class RestorationLightGadget implements Gadget {
             return false;
         }
 
-        if (!ctx.spendEnergy(ctx.type().energyCost())) {
+        if (!ctx.spendEnergy()) {
             return false;
         }
 

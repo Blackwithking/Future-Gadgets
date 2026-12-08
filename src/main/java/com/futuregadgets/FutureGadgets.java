@@ -1,5 +1,6 @@
 package com.futuregadgets;
 
+import com.futuregadgets.gadget.GadgetConfig;
 import com.futuregadgets.gadget.GadgetRegistry;
 import com.futuregadgets.gadget.ModGadgets;
 import com.futuregadgets.network.ModNetwork;
@@ -32,6 +33,8 @@ public final class FutureGadgets {
         // Gadget 框架一致性自检:注册表非空时校验全部道具
         GadgetRegistry.selfCheck();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        // 每道具配置 + 黑白名单(§2),与全局 Config 分开一个 spec 文件
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, GadgetConfig.SPEC);
         LOGGER.info("Future Gadgets loading");
     }
 }

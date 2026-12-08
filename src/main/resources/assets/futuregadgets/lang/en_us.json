@@ -95,6 +95,7 @@
   "message.futuregadgets.no_pocket": "You need a Four-Dimensional Pocket.",
   "message.futuregadgets.not_owner": "This pocket belongs to someone else.",
   "message.futuregadgets.locked": "This gadget is not unlocked yet.",
+  "message.futuregadgets.gadget_disabled": "This gadget is disabled on this server.",
   "message.futuregadgets.cooldown": "This gadget is still cooling down.",
   "message.futuregadgets.no_selected": "Select a gadget in the wheel first.",
   "message.futuregadgets.no_energy": "Not enough future energy.",

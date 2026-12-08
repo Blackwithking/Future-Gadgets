@@ -25,7 +25,7 @@ public class AdaptationLightGadget implements StatefulGadget {
     @Override
     public boolean onUse(GadgetContext ctx) {
         ServerPlayer player = ctx.player();
-        if (!ctx.spendEnergy(ctx.type().energyCost())) {
+        if (!ctx.spendEnergy()) {
             return false;
         }
 

@@ -95,6 +95,7 @@
   "message.futuregadgets.no_pocket": "你需要一个四次元口袋。",
   "message.futuregadgets.not_owner": "这个口袋属于别人。",
   "message.futuregadgets.locked": "这个道具还没有解锁。",
+  "message.futuregadgets.gadget_disabled": "该道具在本服务器已被禁用。",
   "message.futuregadgets.cooldown": "这个道具还在冷却。",
   "message.futuregadgets.no_selected": "先在轮盘里选一个道具。",
   "message.futuregadgets.no_energy": "未来能量不足。",

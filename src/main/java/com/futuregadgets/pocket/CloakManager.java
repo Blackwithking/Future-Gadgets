@@ -1,6 +1,7 @@
 package com.futuregadgets.pocket;
 
 import com.futuregadgets.event.CommonEvents;
+import com.futuregadgets.gadget.GadgetConfig;
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.network.ModNetwork;
 import com.futuregadgets.network.PlayerGadgetStatePacket;
@@ -38,7 +39,7 @@ public final class CloakManager {
             return true;
         }
         boolean creative = player.isCreative() || player.isSpectator();
-        if (!creative && !data.spendEnergy(GadgetType.INVISIBILITY_CLOAK.energyCost())) {
+        if (!creative && !data.spendEnergy(GadgetConfig.resolvedEnergy(GadgetType.INVISIBILITY_CLOAK))) {
             PocketHelper.feedback(player, "message.futuregadgets.no_energy", false);
             return false;
         }

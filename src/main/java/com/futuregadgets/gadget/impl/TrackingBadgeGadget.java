@@ -27,7 +27,7 @@ public final class TrackingBadgeGadget implements StatefulGadget {
             ctx.feedback("message.futuregadgets.tracking_badge_fail", false);
             return false;
         }
-        if (!ctx.spendEnergy(ctx.type().energyCost())) {
+        if (!ctx.spendEnergy()) {
             return false;
         }
         int count = TrackingManager.mark(ctx.player(), target, ctx.now());

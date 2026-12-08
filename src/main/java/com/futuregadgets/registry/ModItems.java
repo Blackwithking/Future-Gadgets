@@ -1,6 +1,7 @@
 package com.futuregadgets.registry;
 
 import com.futuregadgets.FutureGadgets;
+import com.futuregadgets.gadget.GadgetConfig;
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.item.FourDimensionalPocketItem;
 import com.futuregadgets.item.FutureBatteryItem;
@@ -56,8 +57,11 @@ public final class ModItems {
             .icon(() -> new ItemStack(FOUR_DIMENSIONAL_POCKET.get()))
             .displayItems((parameters, output) -> {
                 output.accept(FOUR_DIMENSIONAL_POCKET.get());
+                // 禁用道具不出现在创造栏,配置加载后生效(§2.4 玩法层不存在;注册本身不受影响)。
                 for (GadgetType type : GadgetType.values()) {
-                    output.accept(itemFor(type));
+                    if (GadgetConfig.isEnabled(type)) {
+                        output.accept(itemFor(type));
+                    }
                 }
                 output.accept(RADAR_MAP.get());
                 output.accept(FUTURE_BATTERY.get());

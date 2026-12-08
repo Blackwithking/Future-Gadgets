@@ -25,26 +25,27 @@ public final class GadgetContext {
     }
 
     /**
-     * 扣除能量:创造/旁观模式直接成功;否则委托口袋数据,
+     * 扣除能量(无参):创造/旁观模式直接成功;
+     * 否则按 GadgetConfig 解析后的每道具能量配置值扣除,
      * 失败时向玩家反馈能量不足并返回 false。
      */
-    public boolean spendEnergy(int amount) {
+    public boolean spendEnergy() {
         if (creative) {
             return true;
         }
-        if (!data.spendEnergy(amount)) {
+        if (!data.spendEnergy(GadgetConfig.resolvedEnergy(type))) {
             feedback("message.futuregadgets.no_energy", false);
             return false;
         }
         return true;
     }
 
-    /** 进入冷却:创造/旁观模式跳过。后续 todo 会把 type.cooldownTicks() 替换为解析后的配置值,当前先保持简单读取。 */
+    /** 进入冷却:创造/旁观模式跳过,冷却时长取 GadgetConfig 解析值(默认与 GadgetType 常量一致)。 */
     public void setCooldown() {
         if (creative) {
             return;
         }
-        data.setCooldown(type, now + type.cooldownTicks());
+        data.setCooldown(type, now + GadgetConfig.resolvedCooldown(type));
     }
 
     /** 向玩家播放成功/失败反馈音效与提示。 */

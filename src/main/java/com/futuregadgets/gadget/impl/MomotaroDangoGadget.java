@@ -38,7 +38,7 @@ public final class MomotaroDangoGadget implements StatefulGadget {
             return false;
         }
 
-        if (!ctx.spendEnergy(ctx.type().energyCost())) {
+        if (!ctx.spendEnergy()) {
             return false;
         }
 

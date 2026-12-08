@@ -75,7 +75,7 @@ public class TimeClothGadget implements Gadget, StatefulGadget {
             }
         }
 
-        if (!ctx.spendEnergy(ctx.type().energyCost())) {
+        if (!ctx.spendEnergy()) {
             return false;
         }
 
@@ -95,10 +95,8 @@ public class TimeClothGadget implements Gadget, StatefulGadget {
             effectPos = player.position().add(0.0D, 1.0D, 0.0D);
         }
 
-        // 冷却使用配置值 Config.timeClothCooldown,不走 ctx.setCooldown() 的默认冷却。
-        if (!ctx.creative()) {
-            ctx.data().setCooldown(ctx.type(), ctx.now() + Config.timeClothCooldown);
-        }
+        // 冷却改用 GadgetConfig 解析值(默认值与原 Config 值一致)。
+        ctx.setCooldown();
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                 effectPos.x, effectPos.y, effectPos.z,
                 12, 0.3D, 0.3D, 0.3D, 0.0D);

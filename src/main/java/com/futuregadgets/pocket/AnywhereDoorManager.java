@@ -2,6 +2,7 @@ package com.futuregadgets.pocket;
 
 import com.futuregadgets.block.AnywhereDoorBlock;
 import com.futuregadgets.block.entity.AnywhereDoorBlockEntity;
+import com.futuregadgets.gadget.GadgetConfig;
 import com.futuregadgets.gadget.GadgetType;
 import com.futuregadgets.network.ModNetwork;
 import com.futuregadgets.network.OpenAnywhereDoorPacket;
@@ -54,7 +55,7 @@ public final class AnywhereDoorManager {
             return false;
         }
 
-        if (!creative && !data.spendEnergy(GadgetType.ANYWHERE_DOOR.energyCost())) {
+        if (!creative && !data.spendEnergy(GadgetConfig.resolvedEnergy(GadgetType.ANYWHERE_DOOR))) {
             PocketHelper.feedback(player, "message.futuregadgets.no_energy", false);
             return false;
         }

@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * GadgetType → Gadget 实现的静态注册表。
- * Wave 1 框架迁移期注册表为空,由 {@link ModGadgets#registerAll()} 在后续 wave 填充。
+ * 注册表由 {@link ModGadgets#registerAll()} 在模组构造器内填充。
  */
 public final class GadgetRegistry {
     private static final Map<GadgetType, Gadget> GADGETS = new EnumMap<>(GadgetType.class);
@@ -44,21 +44,13 @@ public final class GadgetRegistry {
         return result;
     }
 
-    /** 注册表是否为空(Wave 1 迁移期自检短路用)。 */
-    public static boolean isEmpty() {
-        return GADGETS.isEmpty();
-    }
-
     /**
      * 一致性自检:校验每个 GadgetType 都有注册且 type() 匹配的实现。
-     * Wave 1 注册表为空时仅警告并短路返回;
-     * todo 13 会把这条 warn 路径升级为硬失败。
+     * 注册表由 ModGadgets.registerAll() 在构造器内填充,为空即框架接线错误,必须快速失败:
+     * 空注册表、缺实现、type() 不匹配任一情况都汇总进 problems,
+     * 统一 LOGGER.error 后抛 IllegalStateException 阻止模组带病加载。
      */
     public static void selfCheck() {
-        if (GADGETS.isEmpty()) {
-            FutureGadgets.LOGGER.warn("GadgetRegistry 为空,跳过一致性自检(框架迁移期)");
-            return;
-        }
         List<GadgetType> problems = new ArrayList<>();
         for (GadgetType type : GadgetType.values()) {
             Gadget gadget = GADGETS.get(type);

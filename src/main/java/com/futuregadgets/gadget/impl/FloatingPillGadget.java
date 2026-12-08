@@ -30,7 +30,7 @@ public final class FloatingPillGadget implements StatefulGadget {
             return false;
         }
 
-        if (!ctx.spendEnergy(ctx.type().energyCost())) {
+        if (!ctx.spendEnergy()) {
             return false;
         }
 
