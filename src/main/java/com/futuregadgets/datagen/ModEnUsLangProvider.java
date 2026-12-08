@@ -108,6 +108,10 @@ public final class ModEnUsLangProvider extends LanguageProvider {
         add("message.futuregadgets.not_owner", "This pocket belongs to someone else.");
         add("message.futuregadgets.locked", "This gadget is not unlocked yet.");
         add("message.futuregadgets.gadget_disabled", "This gadget is disabled on this server.");
+        add("message.futuregadgets.gadget_reloaded", "Gadget config reloaded (%s disabled).");
+        add("message.futuregadgets.gadget_reload_fail", "Failed to reload gadget config; see server log.");
+        add("message.futuregadgets.disabled_removed", "Removed %s disabled gadget(s).");
+        add("message.futuregadgets.disabled_converted", "Converted %s disabled gadget(s) into %s FP.");
         add("message.futuregadgets.cooldown", "This gadget is still cooling down.");
         add("message.futuregadgets.no_selected", "Select a gadget in the wheel first.");
         add("message.futuregadgets.no_energy", "Not enough future energy.");

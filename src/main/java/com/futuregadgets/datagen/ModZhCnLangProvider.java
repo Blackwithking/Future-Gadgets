@@ -108,6 +108,10 @@ public final class ModZhCnLangProvider extends LanguageProvider {
         add("message.futuregadgets.not_owner", "\u8fd9\u4e2a\u53e3\u888b\u5c5e\u4e8e\u522b\u4eba\u3002");
         add("message.futuregadgets.locked", "\u8fd9\u4e2a\u9053\u5177\u8fd8\u6ca1\u6709\u89e3\u9501\u3002");
         add("message.futuregadgets.gadget_disabled", "\u8be5\u9053\u5177\u5728\u672c\u670d\u52a1\u5668\u5df2\u88ab\u7981\u7528\u3002");
+        add("message.futuregadgets.gadget_reloaded", "\u5df2\u91cd\u65b0\u52a0\u8f7d\u9053\u5177\u914d\u7f6e(%s \u4ef6\u88ab\u7981\u7528)\u3002");
+        add("message.futuregadgets.gadget_reload_fail", "\u91cd\u8f7d\u9053\u5177\u914d\u7f6e\u5931\u8d25,\u8bf7\u67e5\u770b\u670d\u52a1\u5668\u65e5\u5fd7\u3002");
+        add("message.futuregadgets.disabled_removed", "\u5df2\u79fb\u9664 %s \u4ef6\u88ab\u7981\u7528\u7684\u9053\u5177\u3002");
+        add("message.futuregadgets.disabled_converted", "\u5df2\u5c06 %s \u4ef6\u88ab\u7981\u7528\u7684\u9053\u5177\u8f6c\u5316\u4e3a %s FP\u3002");
         add("message.futuregadgets.cooldown", "\u8fd9\u4e2a\u9053\u5177\u8fd8\u5728\u51b7\u5374\u3002");
         add("message.futuregadgets.no_selected", "\u5148\u5728\u8f6e\u76d8\u91cc\u9009\u4e00\u4e2a\u9053\u5177\u3002");
         add("message.futuregadgets.no_energy", "\u672a\u6765\u80fd\u91cf\u4e0d\u8db3\u3002");

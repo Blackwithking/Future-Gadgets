@@ -18,6 +18,7 @@ import com.futuregadgets.pocket.PocketHelper;
 import com.futuregadgets.pocket.UtilityStates;
 import com.futuregadgets.registry.ModItems;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.NonNullList;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -33,6 +34,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
@@ -43,7 +45,9 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.loading.FMLPaths;
 
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -274,6 +278,75 @@ public final class CommonEvents {
         }
     }
 
+    /**
+     * 玩家登录时按 §2.2 existing 处理背包/副手/盔甲栏里已存在的被禁用道具:
+     * KEEP 保留不动;REMOVE 删除;CONVERT 每件转化 500 FP(无口袋或非持有者时保留)。
+     */
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) {
+            return;
+        }
+        GadgetConfig.GadgetExisting mode = GadgetConfig.existing();
+        if (mode == GadgetConfig.GadgetExisting.KEEP) {
+            return;
+        }
+        PocketData data = PocketHelper.getData(player);
+        boolean canConvert = data != null && PocketHelper.isBoundTo(player, data);
+        int removed = 0;
+        int converted = 0;
+        int[] result = purgeDisabled(player.getInventory().items, mode, data, canConvert);
+        removed += result[0];
+        converted += result[1];
+        result = purgeDisabled(player.getInventory().offhand, mode, data, canConvert);
+        removed += result[0];
+        converted += result[1];
+        result = purgeDisabled(player.getInventory().armor, mode, data, canConvert);
+        removed += result[0];
+        converted += result[1];
+        if (converted > 0) {
+            PocketHelper.save(player, data);
+            PocketHelper.sync(player);
+        }
+        if (removed > 0) {
+            int count = removed;
+            player.displayClientMessage(
+                    Component.translatable("message.futuregadgets.disabled_removed", count), false);
+        }
+        if (converted > 0) {
+            int count = converted;
+            player.displayClientMessage(
+                    Component.translatable("message.futuregadgets.disabled_converted", count, count * 500), false);
+        }
+    }
+
+    /** 处理单个物品栏列表,返回 {移除件数, 转化件数}。 */
+    private static int[] purgeDisabled(NonNullList<ItemStack> list, GadgetConfig.GadgetExisting mode,
+                                       PocketData data, boolean canConvert) {
+        int removed = 0;
+        int converted = 0;
+        for (int i = 0; i < list.size(); i++) {
+            ItemStack stack = list.get(i);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            GadgetType type = ModItems.typeFor(stack);
+            if (type == null || GadgetConfig.isEnabled(type)) {
+                continue;
+            }
+            int count = stack.getCount();
+            if (mode == GadgetConfig.GadgetExisting.REMOVE) {
+                removed += count;
+                list.set(i, ItemStack.EMPTY);
+            } else if (canConvert) {
+                data.addEnergy(500 * count);
+                converted += count;
+                list.set(i, ItemStack.EMPTY);
+            }
+        }
+        return new int[] { removed, converted };
+    }
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("futuregadgets")
@@ -302,6 +375,32 @@ public final class CommonEvents {
                     ServerPlayer player = context.getSource().getPlayerOrException();
                     ModNetwork.sendToPlayer(player, new OpenRadarMapPacket());
                     return 1;
+                }))
+                .then(Commands.literal("reload").executes(context -> {
+                    // 重读道具配置(黑白名单/每道具开关),不重启服务器即可生效。
+                    try {
+                        Path path = FMLPaths.CONFIGDIR.get().resolve("futuregadgets-gadgets.toml");
+                        CommentedFileConfig fileConfig = CommentedFileConfig.builder(path).sync().autosave().build();
+                        fileConfig.load();
+                        GadgetConfig.SPEC.setConfig(fileConfig);
+                        GadgetConfig.forceReload();
+                        int disabled = 0;
+                        for (GadgetType type : GadgetType.values()) {
+                            if (!GadgetConfig.isEnabled(type)) {
+                                disabled++;
+                            }
+                        }
+                        int disabledCount = disabled;
+                        context.getSource().sendSuccess(
+                                () -> Component.translatable("message.futuregadgets.gadget_reloaded", disabledCount),
+                                true);
+                        return 1;
+                    } catch (Exception e) {
+                        FutureGadgets.LOGGER.error("futuregadgets reload failed", e);
+                        context.getSource().sendFailure(
+                                Component.translatable("message.futuregadgets.gadget_reload_fail"));
+                        return 0;
+                    }
                 })));
     }
 
