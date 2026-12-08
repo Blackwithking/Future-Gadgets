@@ -121,7 +121,7 @@
 
 ## 附：系统级待办（不计入道具）
 
-- [ ] **道具黑白名单**：`gadgets.whitelist` / `blacklist` / `defaultEnabled` / `dangerousDefault` / `existing`，控制每个道具是否可用。
+- [x] **道具黑白名单**：`gadgets.whitelist` / `blacklist` / `defaultEnabled` / `dangerousDefault` / `existing`，控制每个道具是否可用。 ✅ 框架已实现（`config/futuregadgets-gadgets.toml` + `/futuregadgets reload`，随 gadget-framework 重构落地；登录时按 `existing` 处理存量禁用道具）
 - [ ] **故障系统**：`malfunctionChance` 配置已存在，各道具的搞笑故障效果尚未接入。
 - [ ] **能量模式**：`OFF` / `SOFT` / `HARD` 三档。
 - [ ] **死亡保留口袋**：`keepPocketOnDeath`。

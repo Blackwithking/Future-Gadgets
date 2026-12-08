@@ -50,7 +50,9 @@
 
 ```powershell
 $env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
-.\gradlew.bat build
+.\gradlew.bat build    # 构建 jar
+.\gradlew.bat runData  # 数据生成:models/item 与双语 lang 写入 src/generated/resources
+.\gradlew.bat test     # 资源完整性检查(纯文件断言,不启动游戏)
 ```
 
 产物在：
@@ -109,7 +111,7 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
 - 贴图是占位像素图，音效使用原版音效。
 - 口袋数据保存在物品 NBT 中；死亡掉落/丢失口袋会丢失解锁进度（后续会改为玩家绑定）。
 - 制作解锁采用“制作后下一 tick 自动吸收”；如果道具仍留在背包，右键口袋可解锁/转化为 500 FP。
-- 没有配置界面，只有 `config/futuregadgets-common.toml` 中的少量选项。
+- 配置：`config/futuregadgets-common.toml` 保存全局项；`config/futuregadgets-gadgets.toml` 保存每道具开关/能量/冷却与黑白名单（§2 全规格）。`/futuregadgets reload`（权限 2）热重载黑白名单；被禁用道具不出现在创造栏、不可使用，制作后也不会解锁。
 - 未做 Pehkui / Curios 兼容；竹蜻蜓/石头帽是口袋内的“激活状态”，不占装备栏。
 - 创造模式下全部道具可用、无冷却、无能量消耗；生存模式仍按能量/冷却限制。
 - 管理员可用 `/futuregadgets unlockall` 解锁全部道具；`/futuregadgets radar` 直接打开雷达地图（权限等级 2）。
