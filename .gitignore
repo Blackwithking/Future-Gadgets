@@ -41,3 +41,7 @@ AGENTS.md
 findings.md
 progress.md
 task_plan.md
+
+# datagen ?????????
+run-data/
+src/generated/resources/.cache/
