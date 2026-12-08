@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * 竹蜻蜓:头部开关类道具,启用后获得类似创造模式的飞行,
  * 飞行期间的能量消耗与失效判定由 {@link FlightHelper#tick} 每 tick 结算。
- * 逻辑迁自 GadgetUseHandler.toggleHead 的 BAMBOO_COPTER 分支,原方法保留至 Wave 3 接线删除。
+ * 逻辑迁自原 GadgetUseHandler.toggleHead 的 BAMBOO_COPTER 分支(该文件已删除)。
  * 无能量/冷却(与原实现一致)。
  */
 public final class BambooCopterGadget implements Gadget, StatefulGadget {

@@ -15,7 +15,7 @@ import net.minecraft.world.effect.MobEffects;
 /**
  * 隐身斗篷:切换/隐身影/仇恨清除/显形逻辑全部在 {@link CloakManager} 内部,
  * 本类负责使用入口与 tick/生命周期/可见性同步钩子。
- * 逻辑迁自 GadgetUseHandler 的隐身分支与 CommonEvents 的隐身结算块,原代码保留至 Wave 3 接线删除。
+ * 逻辑迁自原 GadgetUseHandler 的隐身分支与 CommonEvents 的隐身结算块(文件已删除)。
  */
 public final class InvisibilityCloakGadget implements Gadget, StatefulGadget {
     @Override

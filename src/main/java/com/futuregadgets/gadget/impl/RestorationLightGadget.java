@@ -80,8 +80,7 @@ public final class RestorationLightGadget implements Gadget {
         return repaired > 0;
     }
 
-    // 以下反向合成辅助方法与 GadgetUseHandler 中的原实现暂时重复,
-    // 待后续 wave 整体删除 GadgetUseHandler 后此处成为唯一实现。
+    // 以下反向合成辅助方法自原 GadgetUseHandler 迁移而来,现为唯一实现。
     private record ReverseEntry(Recipe<?> recipe, boolean cooking) {
     }
 

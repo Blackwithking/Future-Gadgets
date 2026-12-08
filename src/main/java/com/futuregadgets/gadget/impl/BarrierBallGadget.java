@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * 壁垒球:开关/能量消耗/排斥/破坏逻辑全部在 {@link BarrierManager} 内部,
  * 本类负责使用入口与 tick/生命周期/可见性同步钩子。
- * 逻辑迁自 GadgetUseHandler 的壁垒球分支与 CommonEvents 的壁垒球结算/跟踪补发块,原代码保留至 Wave 3 接线删除。
+ * 逻辑迁自原 GadgetUseHandler 的壁垒球分支与 CommonEvents 的壁垒球结算/跟踪补发块(文件已删除)。
  */
 public final class BarrierBallGadget implements Gadget, StatefulGadget {
     @Override

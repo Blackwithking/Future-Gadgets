@@ -129,8 +129,7 @@ public class TimeClothGadget implements Gadget, StatefulGadget {
         TimeClothManager.clearAll();
     }
 
-    // 临时复制:原 spawnTimeRipple 仍保留在 GadgetUseHandler 中,
-    // 待后续 wave 删除该文件时此副本即成为唯一实现。
+    // spawnTimeRipple 自原 GadgetUseHandler 迁移而来,现为唯一实现。
     private static void spawnTimeRipple(ServerPlayer player, ServerLevel level, Vec3 center) {
         MinecraftServer server = player.getServer();
         if (server == null) {
