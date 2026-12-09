@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "SBS",
+    "SSS"
+  ],
+  "key": {
+    "S": { "item": "minecraft:stone_bricks" },
+    "B": { "item": "minecraft:blue_dye" }
+  },
+  "result": { "item": "futuregadgets:lost_item_pool" }
+}

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "futuregadgets:block/faucet_block" },
+    "facing=east": { "model": "futuregadgets:block/faucet_block", "y": 90 },
+    "facing=south": { "model": "futuregadgets:block/faucet_block", "y": 180 },
+    "facing=west": { "model": "futuregadgets:block/faucet_block", "y": 270 }
+  }
+}

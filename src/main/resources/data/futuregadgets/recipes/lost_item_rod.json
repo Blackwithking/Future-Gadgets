@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:fishing_rod" },
+    { "item": "minecraft:iron_ingot" },
+    { "item": "minecraft:string" }
+  ],
+  "result": { "item": "futuregadgets:lost_item_rod" }
+}

@@ -17,9 +17,9 @@ import java.util.Optional;
 public class PocketScreen extends Screen {
     private static final int PANEL_WIDTH = 264;
     private static final int PANEL_HEIGHT = 236;
-    private static final int COLUMNS = 5;
-    private static final int CELL_WIDTH = 48;
-    private static final int CELL_HEIGHT = 38;
+    private static final int COLUMNS = 6;
+    private static final int CELL_WIDTH = 40;
+    private static final int CELL_HEIGHT = 34;
 
     private int left;
     private int top;
@@ -56,7 +56,7 @@ public class PocketScreen extends Screen {
                 barX, this.top + 39, 0xFFB0B0C0, false);
 
         this.hovered = null;
-        int gridX = this.left + 14;
+        int gridX = this.left + 12;
         int gridY = this.top + 56;
         GadgetType[] types = GadgetType.values();
         for (int i = 0; i < types.length; i++) {
@@ -67,26 +67,26 @@ public class PocketScreen extends Screen {
             boolean favorite = PocketClientData.isFavorite(type);
             boolean active = PocketClientData.isActive(type);
             boolean selected = PocketClientData.isSelected(type);
-            boolean isHovered = mouseX >= x && mouseX < x + 40 && mouseY >= y && mouseY < y + 34;
+            boolean isHovered = mouseX >= x && mouseX < x + 38 && mouseY >= y && mouseY < y + 34;
             if (isHovered) {
                 this.hovered = type;
             }
 
-            graphics.fill(x, y, x + 40, y + 34, unlocked ? 0xFF34344A : 0xFF202028);
+            graphics.fill(x, y, x + 38, y + 34, unlocked ? 0xFF34344A : 0xFF202028);
             int border = active
                     ? 0xFF43D17A
                     : (selected ? 0xFFFFD34D : (isHovered ? 0xFFFFFFFF : 0xFF6C6C8C));
-            drawBorder(graphics, x, y, 40, 34, border);
+            drawBorder(graphics, x, y, 38, 34, border);
 
             if (unlocked) {
-                graphics.renderItem(new ItemStack(ModItems.itemFor(type)), x + 12, y + 9);
+                graphics.renderItem(new ItemStack(ModItems.itemFor(type)), x + 11, y + 9);
             } else {
-                graphics.drawString(this.font, "?", x + 17, y + 13, 0xFF808090, false);
+                graphics.drawString(this.font, "?", x + 16, y + 13, 0xFF808090, false);
             }
 
-            graphics.fill(x + 28, y + 3, x + 35, y + 10, 0xFF101018);
+            graphics.fill(x + 26, y + 3, x + 33, y + 10, 0xFF101018);
             if (favorite) {
-                graphics.fill(x + 29, y + 4, x + 34, y + 9, 0xFFFFD34D);
+                graphics.fill(x + 27, y + 4, x + 32, y + 9, 0xFFFFD34D);
             }
             if (active) {
                 graphics.drawString(this.font, "ON", x + 2, y + 2, 0xFF43D17A, false);
@@ -97,10 +97,6 @@ public class PocketScreen extends Screen {
         }
 
         if (this.hovered != null) {
-            graphics.drawString(this.font,
-                    Component.translatable(this.hovered.translationKey()),
-                    this.left + 10, this.top + 178, 0xFFFFFF, false);
-
             String status;
             if (!PocketClientData.isUnlocked(this.hovered)) {
                 status = Component.translatable("gui.futuregadgets.locked").getString();
@@ -110,11 +106,10 @@ public class PocketScreen extends Screen {
                         ? Component.translatable("gui.futuregadgets.cooldown", cooldown / 20.0F).getString()
                         : Component.translatable("gui.futuregadgets.ready").getString();
             }
-            graphics.drawString(this.font, status, this.left + 10, this.top + 190, 0xFFB0B0C0, false);
-
             graphics.renderTooltip(this.font, List.of(
                     Component.translatable(this.hovered.translationKey()),
-                    Component.translatable(this.hovered.usageKey())
+                    Component.translatable(this.hovered.usageKey()),
+                    Component.literal(status)
             ), Optional.empty(), mouseX, mouseY);
         }
 
@@ -159,12 +154,12 @@ public class PocketScreen extends Screen {
     }
 
     private int indexAt(double mouseX, double mouseY) {
-        int gridX = this.left + 14;
+        int gridX = this.left + 12;
         int gridY = this.top + 56;
         for (int i = 0; i < GadgetType.values().length; i++) {
             int x = gridX + (i % COLUMNS) * CELL_WIDTH;
             int y = gridY + (i / COLUMNS) * CELL_HEIGHT;
-            if (mouseX >= x && mouseX < x + 40 && mouseY >= y && mouseY < y + 34) {
+            if (mouseX >= x && mouseX < x + 38 && mouseY >= y && mouseY < y + 34) {
                 return i;
             }
         }

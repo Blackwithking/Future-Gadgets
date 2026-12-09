@@ -18,7 +18,18 @@ public enum GadgetType {
     BAMBOO_HORSE("bamboo_horse", 150, 100, false, false, null, false),
     INVISIBILITY_CLOAK("invisibility_cloak", 50, 0, true, false, null, false),
     TRACKING_BADGE("tracking_badge", 50, 100, false, false, null, false),
-    CLOUD_MAKER("cloud_maker", 80, 100, false, false, null, false);
+    CLOUD_MAKER("cloud_maker", 80, 100, false, false, null, false),
+    // 0.3.4 原著考据新增 10 件（条目依据 GADGET_CANDIDATES.md）
+    WEATHER_BOX("weather_box", 100, 100, false, false, null, false),
+    ANYWHERE_FAUCET("anywhere_faucet", 30, 20, false, false, null, false),
+    FLOWER_BLOOMING_ASH("flower_blooming_ash", 100, 200, false, false, null, false),
+    FETCHING_BAG("fetching_bag", 50, 100, false, false, null, false),
+    LOST_ITEM_ROD("lost_item_rod", 40, 100, false, false, null, false),
+    SHOCK_GUN("shock_gun", 60, 100, false, false, null, false),
+    XRAY_GLASSES("xray_glasses", 50, 0, true, false, null, false),
+    EFFICIENCY_PILL("efficiency_pill", 100, 600, false, false, null, false),
+    MEMORY_BREAD("memory_bread", 50, 200, false, false, null, false),
+    TRAMPOLINE_SPRAY("trampoline_spray", 80, 200, false, false, null, false);
 
     private final String id;
     private final int energyCost;

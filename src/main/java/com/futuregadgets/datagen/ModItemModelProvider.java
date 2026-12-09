@@ -22,6 +22,12 @@ public final class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.FOUR_DIMENSIONAL_POCKET.get());
         basicItem(ModItems.RADAR_MAP.get());
         basicItem(ModItems.FUTURE_BATTERY.get());
+        basicItem(ModItems.WEATHER_CARD_CLEAR.get());
+        basicItem(ModItems.WEATHER_CARD_RAIN.get());
+        basicItem(ModItems.WEATHER_CARD_THUNDER.get());
+        withExistingParent("weather_box_block", modLoc("block/weather_box_block"));
+        withExistingParent("faucet_block", modLoc("block/faucet_block"));
+        withExistingParent("lost_item_pool", modLoc("block/lost_item_pool"));
         for (GadgetType type : GadgetType.values()) {
             basicItem(ModItems.itemFor(type));
         }

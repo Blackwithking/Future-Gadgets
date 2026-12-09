@@ -7,8 +7,11 @@ import com.futuregadgets.item.FourDimensionalPocketItem;
 import com.futuregadgets.item.FutureBatteryItem;
 import com.futuregadgets.item.GadgetItem;
 import com.futuregadgets.item.RadarMapItem;
+import com.futuregadgets.item.WeatherCardItem;
+import com.futuregadgets.item.WeatherKind;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +45,37 @@ public final class ModItems {
             () -> new FutureBatteryItem(new Item.Properties())
     );
 
+    // 0.3.5 方块物品：天气箱 / 万能水龙头 / 失物钓池
+    public static final RegistryObject<Item> WEATHER_BOX_BLOCK_ITEM = ITEMS.register(
+            "weather_box_block",
+            () -> new BlockItem(com.futuregadgets.registry.ModBlocks.WEATHER_BOX_BLOCK.get(),
+                    new Item.Properties())
+    );
+    public static final RegistryObject<Item> FAUCET_BLOCK_ITEM = ITEMS.register(
+            "faucet_block",
+            () -> new BlockItem(com.futuregadgets.registry.ModBlocks.FAUCET_BLOCK.get(),
+                    new Item.Properties())
+    );
+    public static final RegistryObject<Item> LOST_ITEM_POOL_ITEM = ITEMS.register(
+            "lost_item_pool",
+            () -> new BlockItem(com.futuregadgets.registry.ModBlocks.LOST_ITEM_POOL.get(),
+                    new Item.Properties())
+    );
+
+    // 天气卡片：右键天气箱切换对应天气，不消耗。
+    public static final RegistryObject<Item> WEATHER_CARD_CLEAR = ITEMS.register(
+            "weather_card_clear",
+            () -> new WeatherCardItem(WeatherKind.CLEAR, new Item.Properties().stacksTo(16))
+    );
+    public static final RegistryObject<Item> WEATHER_CARD_RAIN = ITEMS.register(
+            "weather_card_rain",
+            () -> new WeatherCardItem(WeatherKind.RAIN, new Item.Properties().stacksTo(16))
+    );
+    public static final RegistryObject<Item> WEATHER_CARD_THUNDER = ITEMS.register(
+            "weather_card_thunder",
+            () -> new WeatherCardItem(WeatherKind.THUNDER, new Item.Properties().stacksTo(16))
+    );
+
     /** 道具类型到注册对象的映射：按枚举顺序循环注册，注册名取自 GadgetType.id() */
     private static final Map<GadgetType, RegistryObject<Item>> BY_TYPE = new EnumMap<>(GadgetType.class);
 
@@ -65,6 +99,12 @@ public final class ModItems {
                 }
                 output.accept(RADAR_MAP.get());
                 output.accept(FUTURE_BATTERY.get());
+                output.accept(WEATHER_BOX_BLOCK_ITEM.get());
+                output.accept(FAUCET_BLOCK_ITEM.get());
+                output.accept(LOST_ITEM_POOL_ITEM.get());
+                output.accept(WEATHER_CARD_CLEAR.get());
+                output.accept(WEATHER_CARD_RAIN.get());
+                output.accept(WEATHER_CARD_THUNDER.get());
             })
             .build());
 

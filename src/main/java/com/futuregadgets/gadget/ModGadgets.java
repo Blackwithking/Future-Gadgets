@@ -3,17 +3,27 @@ package com.futuregadgets.gadget;
 import com.futuregadgets.gadget.impl.AdaptationLightGadget;
 import com.futuregadgets.gadget.impl.AirCannonGadget;
 import com.futuregadgets.gadget.impl.AnywhereDoorGadget;
+import com.futuregadgets.gadget.impl.AnywhereFaucetGadget;
 import com.futuregadgets.gadget.impl.BambooCopterGadget;
 import com.futuregadgets.gadget.impl.BambooHorseGadget;
 import com.futuregadgets.gadget.impl.BarrierBallGadget;
 import com.futuregadgets.gadget.impl.CloudMakerGadget;
+import com.futuregadgets.gadget.impl.EfficiencyPillGadget;
+import com.futuregadgets.gadget.impl.FetchingBagGadget;
 import com.futuregadgets.gadget.impl.FloatingPillGadget;
+import com.futuregadgets.gadget.impl.FlowerBloomingAshGadget;
 import com.futuregadgets.gadget.impl.InvisibilityCloakGadget;
+import com.futuregadgets.gadget.impl.LostItemRodGadget;
+import com.futuregadgets.gadget.impl.MemoryBreadGadget;
 import com.futuregadgets.gadget.impl.MomotaroDangoGadget;
 import com.futuregadgets.gadget.impl.RestorationLightGadget;
+import com.futuregadgets.gadget.impl.ShockGunGadget;
 import com.futuregadgets.gadget.impl.StoneHatGadget;
 import com.futuregadgets.gadget.impl.TimeClothGadget;
 import com.futuregadgets.gadget.impl.TrackingBadgeGadget;
+import com.futuregadgets.gadget.impl.TrampolineSprayGadget;
+import com.futuregadgets.gadget.impl.WeatherBoxGadget;
+import com.futuregadgets.gadget.impl.XrayGlassesGadget;
 
 /**
  * 道具实现注册入口。
@@ -40,5 +50,16 @@ public final class ModGadgets {
         GadgetRegistry.register(GadgetType.INVISIBILITY_CLOAK, new InvisibilityCloakGadget());
         GadgetRegistry.register(GadgetType.TRACKING_BADGE, new TrackingBadgeGadget());
         GadgetRegistry.register(GadgetType.CLOUD_MAKER, new CloudMakerGadget());
+        // 0.3.4 原著考据新增 10 件
+        GadgetRegistry.register(GadgetType.WEATHER_BOX, new WeatherBoxGadget());
+        GadgetRegistry.register(GadgetType.ANYWHERE_FAUCET, new AnywhereFaucetGadget());
+        GadgetRegistry.register(GadgetType.FLOWER_BLOOMING_ASH, new FlowerBloomingAshGadget());
+        GadgetRegistry.register(GadgetType.FETCHING_BAG, new FetchingBagGadget());
+        GadgetRegistry.register(GadgetType.LOST_ITEM_ROD, new LostItemRodGadget());
+        GadgetRegistry.register(GadgetType.SHOCK_GUN, new ShockGunGadget());
+        GadgetRegistry.register(GadgetType.XRAY_GLASSES, new XrayGlassesGadget());
+        GadgetRegistry.register(GadgetType.EFFICIENCY_PILL, new EfficiencyPillGadget());
+        GadgetRegistry.register(GadgetType.MEMORY_BREAD, new MemoryBreadGadget());
+        GadgetRegistry.register(GadgetType.TRAMPOLINE_SPRAY, new TrampolineSprayGadget());
     }
 }

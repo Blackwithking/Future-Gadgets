@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "futuregadgets:block/weather_box_block"
+    }
+  }
+}

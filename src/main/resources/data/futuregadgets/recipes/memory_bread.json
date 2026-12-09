@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:bread" },
+    { "item": "minecraft:book" },
+    { "item": "minecraft:ink_sac" }
+  ],
+  "result": { "item": "futuregadgets:memory_bread" }
+}

@@ -15,15 +15,20 @@ import com.futuregadgets.pocket.CloakManager;
 import com.futuregadgets.pocket.FlightHelper;
 import com.futuregadgets.pocket.PocketData;
 import com.futuregadgets.pocket.PocketHelper;
+import com.futuregadgets.pocket.StunManager;
+import com.futuregadgets.pocket.TrampolineManager;
 import com.futuregadgets.pocket.UtilityStates;
 import com.futuregadgets.registry.ModItems;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
@@ -39,9 +44,12 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -156,6 +164,56 @@ public final class CommonEvents {
         if (source instanceof ServerPlayer owner) {
             CharmedMobs.onOwnerAttack(owner, event.getEntity());
         }
+    }
+
+    /** 休克枪：被定身的 Mob 每 tick 保持 NoAI/清目标/强制向下，到期恢复。 */
+    @SubscribeEvent
+    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
+        if (event.getEntity() instanceof Mob mob && !mob.level().isClientSide) {
+            StunManager.tick(mob, mob.level().getGameTime());
+        }
+    }
+
+    /** 区块卸载前把该区块内被定身的 Mob 恢复，避免 NoAI 写进存档。 */
+    @SubscribeEvent
+    public static void onChunkUnload(ChunkEvent.Unload event) {
+        StunManager.restoreInChunk(event.getLevel(), event.getChunk().getPos());
+    }
+
+    /** 蹦床喷雾弹跳区每 tick 结算（按维度）。 */
+    @SubscribeEvent
+    public static void onLevelTick(TickEvent.LevelTickEvent event) {
+        if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel level) {
+            TrampolineManager.tickZones(level);
+        }
+    }
+
+    /**
+     * 蹦床喷雾：带有弹性状态的实体落地时取消摔落伤害并向上弹起。
+     * 状态由 {@link TrampolineManager} 按实体 UUID 与到期时间维护。
+     */
+    @SubscribeEvent
+    public static void onLivingFall(LivingFallEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (!(entity.level() instanceof ServerLevel level)) {
+            return;
+        }
+        long now = level.getGameTime();
+        if (!TrampolineManager.isBouncing(entity, now)) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setDamageMultiplier(0.0F);
+        double bounce = Math.min(1.4D, 0.45D + event.getDistance() * 0.08D);
+        Vec3 motion = entity.getDeltaMovement();
+        entity.setDeltaMovement(motion.x, bounce, motion.z);
+        entity.setOnGround(false);
+        entity.hurtMarked = true;
+        level.sendParticles(ParticleTypes.CLOUD,
+                entity.getX(), entity.getY() + 0.1D, entity.getZ(),
+                8, 0.3D, 0.05D, 0.3D, 0.02D);
+        level.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
+                SoundEvents.SLIME_BLOCK_FALL, SoundSource.PLAYERS, 0.7F, 1.4F);
     }
 
     /**
@@ -534,6 +592,7 @@ public final class CommonEvents {
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
         PROVOKED_UNTIL.clear();
+        StunManager.restoreAll();
         // 服务器停止总派发:各道具自行清理全局状态。
         for (StatefulGadget gadget : GadgetRegistry.stateful()) {
             gadget.onServerStop();

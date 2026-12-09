@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:paper" },
+    { "item": "minecraft:yellow_dye" }
+  ],
+  "result": { "item": "futuregadgets:weather_card_clear" }
+}

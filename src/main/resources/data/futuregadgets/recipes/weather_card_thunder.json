@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:paper" },
+    { "item": "minecraft:redstone" },
+    { "item": "minecraft:gunpowder" }
+  ],
+  "result": { "item": "futuregadgets:weather_card_thunder" }
+}

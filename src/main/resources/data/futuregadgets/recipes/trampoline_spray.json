@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "minecraft:slime_ball" },
+    { "item": "minecraft:gunpowder" },
+    { "item": "minecraft:iron_ingot" }
+  ],
+  "result": { "item": "futuregadgets:trampoline_spray" }
+}
