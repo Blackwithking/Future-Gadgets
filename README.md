@@ -124,7 +124,8 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-17'
 ## 目录
 
 - `GADGETS.md`：已选中的道具清单与完成进度（做完一件勾一件）。
-- `GADGET_CANDIDATES.md`：《哆啦A梦》道具候选池与 MC 可行性评估（194 件，只按工作量评 S/A/B/C/D；平衡交给黑白名单）。
+- `GADGET_CANDIDATES.md`：《哆啦A梦》道具候选池与 MC 可行性评估（190+ 件，只按工作量评 S/A/B/C/D；平衡交给黑白名单）。
+- `GADGET_AUTHORING.md`：新增道具的标准作业流程（选型 → `GadgetType`/实现 → 资源 → 语言/`runData` → 测试验收 → 文档回写）。
 - `TEST_PLAN_0.3.2.md`：0.3.2 修复与新增功能的实机测试清单。
 - `DESIGN.md`：完整设计文档（部分内容仍描述 0.2+ 的任意门/大小灯，以代码为准）。
 - `src/main/java/com/futuregadgets/`：Java 源码。
