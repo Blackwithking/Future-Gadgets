@@ -29,7 +29,28 @@ public enum GadgetType {
     XRAY_GLASSES("xray_glasses", 50, 0, true, false, null, false),
     EFFICIENCY_PILL("efficiency_pill", 100, 600, false, false, null, false),
     MEMORY_BREAD("memory_bread", 50, 200, false, false, null, false),
-    TRAMPOLINE_SPRAY("trampoline_spray", 80, 200, false, false, null, false);
+    TRAMPOLINE_SPRAY("trampoline_spray", 80, 200, false, false, null, false),
+    // 0.3.6 原著考据新增 20 件（条目依据 GADGET_CANDIDATES.md §5）
+    FEATHER_GOGGLES("feather_goggles", 50, 0, true, false, null, false),
+    TOILET_PAPER_FLIGHT("toilet_paper_flight", 60, 0, true, false, null, false),
+    BALANCE_SKATES("balance_skates", 50, 0, true, false, null, false),
+    CHAMELEON_TEA("chameleon_tea", 100, 600, false, false, null, false),
+    MONSTER_HAT("monster_hat", 80, 600, false, false, null, false),
+    ANIMAL_FINGER_CAPS("animal_finger_caps", 80, 400, false, false, null, false),
+    CHAMPION_GLOVE("champion_glove", 120, 600, false, false, null, false),
+    REPAIR_BAND("repair_band", 150, 200, false, false, null, false),
+    POWER_PICKAXE("power_pickaxe", 100, 400, false, false, null, false),
+    LUCKY_CHARM("lucky_charm", 100, 600, false, false, null, false),
+    PREMONITION_ANTENNA("premonition_antenna", 80, 600, false, false, null, false),
+    TREASURE_PAPER("treasure_paper", 40, 200, false, false, null, false),
+    MINI_RAIN_CLOUD("mini_rain_cloud", 80, 200, false, false, null, false),
+    ESKIMO_EXTRACT("eskimo_extract", 60, 600, false, false, null, false),
+    KARAOKE_KING("karaoke_king", 30, 600, false, false, null, false),
+    ABILITY_CASSETTE("ability_cassette", 100, 1200, false, false, null, false),
+    FORGET_STICK("forget_stick", 60, 200, false, false, null, false),
+    AGE_ROPE("age_rope", 50, 100, false, false, null, false),
+    PENCIL_MISSILE("pencil_missile", 100, 100, false, false, null, false),
+    DATE_WATCH("date_watch", 50, 400, false, false, null, false);
 
     private final String id;
     private final int energyCost;

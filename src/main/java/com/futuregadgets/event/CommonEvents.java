@@ -15,7 +15,9 @@ import com.futuregadgets.pocket.CloakManager;
 import com.futuregadgets.pocket.FlightHelper;
 import com.futuregadgets.pocket.PocketData;
 import com.futuregadgets.pocket.PocketHelper;
+import com.futuregadgets.pocket.RepairBandManager;
 import com.futuregadgets.pocket.StunManager;
+import com.futuregadgets.pocket.TimedStates;
 import com.futuregadgets.pocket.TrampolineManager;
 import com.futuregadgets.pocket.UtilityStates;
 import com.futuregadgets.registry.ModItems;
@@ -31,6 +33,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -119,6 +123,13 @@ public final class CommonEvents {
             event.setCanceled(true);
             return;
         }
+        // 变色龙茶：蹲下贴地时生物不会锁定你（原作「贴上树/石头就看不见」）。
+        if (player instanceof ServerPlayer serverPlayer
+                && TimedStates.isActive(serverPlayer, GadgetType.CHAMELEON_TEA)
+                && serverPlayer.isShiftKeyDown()) {
+            event.setCanceled(true);
+            return;
+        }
 
         PocketData data = PocketHelper.getData(player);
         if (data == null || !data.isActive(GadgetType.STONE_HAT)) {
@@ -198,6 +209,15 @@ public final class CommonEvents {
         if (!(entity.level() instanceof ServerLevel level)) {
             return;
         }
+        // 平衡旱冰鞋：绝不对摔倒——完全免除摔落伤害。
+        if (entity instanceof ServerPlayer player) {
+            PocketData skateData = PocketHelper.getData(player);
+            if (skateData != null && skateData.isActive(GadgetType.BALANCE_SKATES)) {
+                event.setCanceled(true);
+                event.setDamageMultiplier(0.0F);
+                return;
+            }
+        }
         long now = level.getGameTime();
         if (!TrampolineManager.isBouncing(entity, now)) {
             return;
@@ -249,6 +269,15 @@ public final class CommonEvents {
     @SubscribeEvent
     public static void onLivingAttack(LivingAttackEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide) {
+            return;
+        }
+        // 有效果护身符：挡掉一次灾祸，代价是饥饿与缓慢（灾祸只是被转移）。
+        if (TimedStates.isActive(player, GadgetType.LUCKY_CHARM)) {
+            TimedStates.clear(player, GadgetType.LUCKY_CHARM);
+            event.setCanceled(true);
+            player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 160, 1, false, true, true));
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 160, 1, false, true, true));
+            PocketHelper.feedback(player, "message.futuregadgets.lucky_charm_saved", false);
             return;
         }
         if (!BarrierManager.isActive(player)) {
@@ -552,6 +581,7 @@ public final class CommonEvents {
             for (StatefulGadget gadget : GadgetRegistry.stateful()) {
                 gadget.onLogout(player);
             }
+            TimedStates.clearAll(player);
             PocketHelper.clear(player);
         }
         UUID uuid = event.getEntity().getUUID();
@@ -567,6 +597,7 @@ public final class CommonEvents {
             for (StatefulGadget gadget : GadgetRegistry.stateful()) {
                 gadget.onLogout(player);
             }
+            TimedStates.clearAll(player);
             PROVOKED_UNTIL.remove(player.getUUID());
             PocketHelper.clear(player);
             if (event.getOriginal() instanceof ServerPlayer original) {
@@ -597,6 +628,8 @@ public final class CommonEvents {
         for (StatefulGadget gadget : GadgetRegistry.stateful()) {
             gadget.onServerStop();
         }
+        TimedStates.clearAllGlobal();
+        RepairBandManager.clearAll();
         PocketHelper.clearAll();
     }
 }

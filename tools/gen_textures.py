@@ -498,5 +498,272 @@ weather_card("weather_card_clear.png", (240, 190, 60, 255), "sun")
 weather_card("weather_card_rain.png", (80, 150, 230, 255), "rain")
 weather_card("weather_card_thunder.png", (190, 80, 60, 255), "thunder")
 
+
+# ---- 0.3.6 新增 20 件道具的占位贴图 ----
+def save(img, name):
+    img.save(os.path.join(OUT, name))
+
+
+# Feather Goggles: two cyan lenses with a white feather above.
+img = new()
+outline(img, 2, 6, 7, 11, (80, 80, 90, 255))
+outline(img, 8, 6, 13, 11, (80, 80, 90, 255))
+rect(img, 3, 7, 6, 10, (170, 230, 255, 255))
+rect(img, 9, 7, 12, 10, (170, 230, 255, 255))
+rect(img, 7, 8, 8, 8, (80, 80, 90, 255))
+rect(img, 1, 5, 2, 5, (80, 80, 90, 255))
+rect(img, 13, 5, 14, 5, (80, 80, 90, 255))
+px(img, 5, 3, (245, 245, 255, 255))
+rect(img, 4, 4, 6, 4, (245, 245, 255, 255))
+px(img, 3, 5, (210, 210, 230, 255))
+outline(img, 1, 5, 14, 11, (55, 55, 65, 255))
+save(img, "feather_goggles.png")
+
+# Flying Toilet Paper: white roll with a trailing sheet.
+img = new()
+rect(img, 3, 2, 10, 7, (245, 245, 245, 255))
+rect(img, 4, 3, 9, 6, (255, 255, 255, 255))
+rect(img, 3, 2, 10, 3, (220, 220, 225, 255))
+rect(img, 10, 8, 13, 9, (250, 250, 250, 255))
+rect(img, 8, 9, 11, 10, (250, 250, 250, 255))
+rect(img, 9, 10, 12, 11, (250, 250, 250, 255))
+px(img, 6, 4, (210, 210, 215, 255))
+px(img, 12, 12, (255, 255, 255, 255))
+outline(img, 2, 1, 11, 8, (150, 150, 160, 255))
+save(img, "toilet_paper_flight.png")
+
+# Balance Roller Skates: boot with two wheels.
+img = new()
+rect(img, 4, 3, 10, 8, (200, 60, 60, 255))
+rect(img, 5, 4, 9, 7, (235, 90, 90, 255))
+rect(img, 4, 8, 13, 9, (120, 120, 130, 255))
+rect(img, 5, 10, 7, 10, (60, 60, 70, 255))
+rect(img, 10, 10, 12, 10, (60, 60, 70, 255))
+px(img, 6, 11, (90, 90, 100, 255))
+px(img, 11, 11, (90, 90, 100, 255))
+px(img, 5, 5, (255, 200, 200, 255))
+outline(img, 3, 2, 13, 11, (80, 40, 40, 255))
+save(img, "balance_skates.png")
+
+# Chameleon Tea: cup with green tea and a leaf.
+img = new()
+rect(img, 4, 6, 11, 13, (240, 240, 240, 255))
+rect(img, 5, 7, 10, 12, (120, 190, 90, 255))
+rect(img, 5, 5, 10, 6, (150, 210, 120, 255))
+rect(img, 8, 9, 9, 9, (80, 140, 60, 255))
+rect(img, 9, 3, 12, 4, (90, 160, 70, 255))
+px(img, 8, 4, (90, 160, 70, 255))
+px(img, 10, 2, (120, 190, 90, 255))
+outline(img, 3, 5, 12, 14, (70, 90, 70, 255))
+save(img, "chameleon_tea.png")
+
+# Monster Hat: purple hat with stretching arms.
+img = new()
+rect(img, 4, 4, 11, 8, (140, 80, 180, 255))
+rect(img, 5, 3, 10, 4, (170, 110, 210, 255))
+rect(img, 3, 8, 12, 9, (110, 60, 150, 255))
+rect(img, 1, 10, 3, 11, (190, 130, 230, 255))
+rect(img, 12, 10, 14, 11, (190, 130, 230, 255))
+px(img, 7, 5, (255, 230, 120, 255))
+px(img, 8, 6, (255, 230, 120, 255))
+outline(img, 2, 2, 13, 9, (70, 40, 100, 255))
+save(img, "monster_hat.png")
+
+# Animal Finger Caps: four colored caps.
+img = new()
+caps = [(3, 4, (210, 70, 70, 255)), (9, 4, (70, 160, 210, 255)),
+        (3, 9, (90, 190, 90, 255)), (9, 9, (230, 180, 60, 255))]
+for (x, y, c) in caps:
+    rect(img, x, y, x + 3, y + 3, c)
+    px(img, x + 1, y - 1, (240, 240, 240, 255))
+    outline(img, x - 1, y - 1, x + 4, y + 4, (60, 60, 70, 255))
+save(img, "animal_finger_caps.png")
+
+# Champion Glove: red boxing glove.
+img = new()
+rect(img, 3, 3, 10, 9, (200, 50, 50, 255))
+rect(img, 4, 4, 9, 8, (235, 80, 80, 255))
+rect(img, 3, 9, 9, 11, (170, 40, 40, 255))
+rect(img, 10, 5, 12, 8, (200, 50, 50, 255))
+px(img, 5, 5, (255, 190, 190, 255))
+px(img, 6, 6, (255, 190, 190, 255))
+outline(img, 2, 2, 12, 12, (90, 25, 25, 255))
+save(img, "champion_glove.png")
+
+# Repair Band: blue bandage with a white cross.
+img = new()
+rect(img, 3, 6, 12, 10, (90, 160, 220, 255))
+rect(img, 4, 7, 11, 9, (150, 210, 245, 255))
+rect(img, 7, 4, 8, 12, (255, 255, 255, 255))
+rect(img, 3, 7, 12, 8, (240, 250, 255, 255))
+outline(img, 2, 5, 13, 11, (50, 90, 130, 255))
+save(img, "repair_band.png")
+
+# Power Pickaxe: pickaxe with a red boost aura.
+img = new()
+rect(img, 3, 2, 12, 3, (170, 175, 185, 255))
+rect(img, 3, 3, 4, 4, (120, 125, 135, 255))
+rect(img, 11, 3, 12, 4, (120, 125, 135, 255))
+rect(img, 7, 4, 8, 12, (150, 105, 60, 255))
+px(img, 2, 1, (255, 90, 60, 255))
+px(img, 13, 1, (255, 90, 60, 255))
+px(img, 1, 5, (255, 150, 70, 255))
+px(img, 14, 6, (255, 150, 70, 255))
+outline(img, 2, 1, 13, 13, (70, 50, 30, 255))
+save(img, "power_pickaxe.png")
+
+# Lucky Charm: white sticker with a struck-through character mark.
+img = new()
+rect(img, 3, 3, 12, 12, (245, 240, 225, 255))
+rect(img, 4, 4, 11, 11, (255, 252, 240, 255))
+rect(img, 6, 6, 9, 9, (200, 50, 50, 255))
+px(img, 7, 7, (255, 230, 230, 255))
+outline(img, 2, 2, 13, 13, (120, 90, 50, 255))
+save(img, "lucky_charm.png")
+
+# Premonition Antenna: antenna with warning waves.
+img = new()
+rect(img, 7, 4, 8, 13, (150, 150, 160, 255))
+rect(img, 6, 12, 9, 13, (100, 100, 110, 255))
+px(img, 7, 3, (255, 80, 60, 255))
+rect(img, 4, 4, 5, 7, (255, 150, 60, 255))
+rect(img, 10, 4, 11, 7, (255, 150, 60, 255))
+rect(img, 2, 3, 3, 9, (255, 200, 80, 255))
+rect(img, 12, 3, 13, 9, (255, 200, 80, 255))
+outline(img, 6, 2, 9, 13, (70, 70, 80, 255))
+save(img, "premonition_antenna.png")
+
+# Treasure Paper: parchment with a red X.
+img = new()
+rect(img, 2, 2, 13, 13, (235, 215, 165, 255))
+rect(img, 3, 3, 12, 12, (248, 232, 190, 255))
+px(img, 5, 5, (200, 60, 60, 255))
+px(img, 10, 5, (200, 60, 60, 255))
+px(img, 6, 6, (200, 60, 60, 255))
+px(img, 9, 6, (200, 60, 60, 255))
+px(img, 7, 7, (230, 80, 80, 255))
+px(img, 8, 7, (230, 80, 80, 255))
+px(img, 6, 8, (200, 60, 60, 255))
+px(img, 9, 8, (200, 60, 60, 255))
+px(img, 5, 9, (200, 60, 60, 255))
+px(img, 10, 9, (200, 60, 60, 255))
+outline(img, 1, 1, 14, 14, (120, 95, 50, 255))
+save(img, "treasure_paper.png")
+
+# Mini Rain Cloud: small cloud with drops.
+img = new()
+for y in range(2, 7):
+    for x in range(3, 13):
+        dx = x - 7.5
+        dy = y - 4.2
+        if dx * dx / 20.0 + dy * dy / 5.0 <= 1.0:
+            px(img, x, y, (235, 240, 250, 255))
+rect(img, 4, 6, 11, 7, (205, 215, 230, 255))
+px(img, 5, 9, (80, 150, 230, 255))
+px(img, 8, 10, (80, 150, 230, 255))
+px(img, 11, 9, (80, 150, 230, 255))
+px(img, 7, 12, (120, 190, 255, 255))
+px(img, 10, 13, (120, 190, 255, 255))
+outline(img, 2, 1, 13, 7, (90, 120, 150, 255))
+save(img, "mini_rain_cloud.png")
+
+# Eskimo Extract: bottle with snowflake.
+img = new()
+rect(img, 5, 4, 10, 13, (120, 190, 230, 255))
+rect(img, 6, 5, 9, 12, (180, 225, 250, 255))
+rect(img, 6, 2, 9, 4, (235, 235, 240, 255))
+rect(img, 6, 1, 9, 1, (160, 160, 170, 255))
+px(img, 7, 7, (255, 255, 255, 255))
+px(img, 8, 7, (255, 255, 255, 255))
+px(img, 7, 8, (255, 255, 255, 255))
+px(img, 8, 8, (255, 255, 255, 255))
+px(img, 6, 9, (255, 255, 255, 255))
+px(img, 9, 9, (255, 255, 255, 255))
+outline(img, 4, 1, 11, 14, (60, 100, 130, 255))
+save(img, "eskimo_extract.png")
+
+# Karaoke King: microphone with music notes.
+img = new()
+rect(img, 5, 6, 10, 11, (90, 90, 100, 255))
+rect(img, 6, 7, 9, 10, (180, 180, 195, 255))
+rect(img, 7, 11, 8, 14, (120, 120, 130, 255))
+rect(img, 6, 14, 9, 14, (90, 90, 100, 255))
+px(img, 12, 3, (255, 210, 60, 255))
+px(img, 12, 4, (255, 210, 60, 255))
+px(img, 11, 5, (255, 210, 60, 255))
+px(img, 3, 5, (120, 200, 255, 255))
+px(img, 3, 6, (120, 200, 255, 255))
+px(img, 2, 7, (120, 200, 255, 255))
+outline(img, 4, 5, 11, 12, (50, 50, 60, 255))
+save(img, "karaoke_king.png")
+
+# Ability Cassette: cassette tape.
+img = new()
+rect(img, 2, 4, 13, 12, (70, 70, 80, 255))
+rect(img, 3, 5, 12, 11, (120, 120, 135, 255))
+rect(img, 4, 6, 11, 8, (235, 235, 240, 255))
+rect(img, 4, 9, 6, 10, (60, 60, 70, 255))
+rect(img, 9, 9, 11, 10, (60, 60, 70, 255))
+px(img, 5, 9, (200, 200, 210, 255))
+px(img, 10, 9, (200, 200, 210, 255))
+outline(img, 1, 3, 14, 13, (40, 40, 50, 255))
+save(img, "ability_cassette.png")
+
+# Forgetting Stick: stick with a swirling forget spiral.
+img = new()
+for i in range(0, 9):
+    px(img, 3 + i, 12 - i, (150, 105, 60, 255))
+    px(img, 4 + i, 12 - i, (120, 80, 45, 255))
+rect(img, 10, 2, 13, 5, (170, 120, 200, 255))
+px(img, 11, 3, (240, 220, 255, 255))
+px(img, 12, 4, (220, 190, 250, 255))
+px(img, 13, 6, (190, 150, 230, 255))
+px(img, 9, 4, (190, 150, 230, 255))
+outline(img, 2, 1, 14, 13, (70, 50, 30, 255))
+save(img, "forget_stick.png")
+
+# Age Spring Rope: rope circle with red and blue drops.
+img = new()
+for x in range(3, 13):
+    px(img, x, 3, (180, 140, 90, 255))
+    px(img, x, 12, (180, 140, 90, 255))
+for y in range(3, 13):
+    px(img, 3, y, (180, 140, 90, 255))
+    px(img, 12, y, (180, 140, 90, 255))
+rect(img, 6, 6, 7, 9, (220, 60, 60, 255))
+rect(img, 8, 6, 9, 9, (70, 110, 220, 255))
+px(img, 6, 10, (255, 140, 140, 255))
+px(img, 9, 10, (140, 180, 255, 255))
+outline(img, 2, 2, 13, 13, (90, 70, 45, 255))
+save(img, "age_rope.png")
+
+# Pencil Missile: pencil with fins and a flame.
+img = new()
+for i in range(0, 8):
+    px(img, 3 + i, 12 - i, (230, 200, 90, 255))
+    px(img, 3 + i, 13 - i, (180, 150, 60, 255))
+rect(img, 10, 2, 13, 5, (210, 180, 80, 255))
+px(img, 12, 1, (255, 80, 60, 255))
+rect(img, 4, 10, 5, 13, (200, 70, 60, 255))
+rect(img, 7, 8, 8, 10, (200, 70, 60, 255))
+px(img, 2, 13, (255, 200, 80, 255))
+outline(img, 2, 1, 14, 14, (90, 70, 30, 255))
+save(img, "pencil_missile.png")
+
+# Date Change Watch: watch face with a date window.
+img = new()
+for y in range(3, 13):
+    for x in range(4, 13):
+        dx = x - 8.0
+        dy = y - 8.0
+        if dx * dx + dy * dy <= 18:
+            px(img, x, y, (230, 200, 80, 255))
+rect(img, 6, 6, 10, 9, (255, 255, 245, 255))
+rect(img, 7, 7, 9, 8, (80, 80, 90, 255))
+rect(img, 7, 2, 8, 3, (160, 160, 170, 255))
+rect(img, 7, 12, 8, 13, (160, 160, 170, 255))
+outline(img, 3, 2, 13, 13, (100, 80, 30, 255))
+save(img, "date_watch.png")
+
 print("generated:", sorted(os.listdir(OUT)))
 

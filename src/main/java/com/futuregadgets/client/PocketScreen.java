@@ -20,9 +20,12 @@ public class PocketScreen extends Screen {
     private static final int COLUMNS = 6;
     private static final int CELL_WIDTH = 40;
     private static final int CELL_HEIGHT = 34;
+    private static final int ROWS = 4;
+    private static final int PAGE_SIZE = COLUMNS * ROWS;
 
     private int left;
     private int top;
+    private int page;
     private GadgetType hovered;
 
     public PocketScreen() {
@@ -33,6 +36,14 @@ public class PocketScreen extends Screen {
     protected void init() {
         this.left = (this.width - PANEL_WIDTH) / 2;
         this.top = (this.height - PANEL_HEIGHT) / 2;
+        int pages = pages();
+        if (this.page >= pages) {
+            this.page = pages - 1;
+        }
+    }
+
+    private static int pages() {
+        return Math.max(1, (GadgetType.values().length + PAGE_SIZE - 1) / PAGE_SIZE);
     }
 
     @Override
@@ -59,10 +70,13 @@ public class PocketScreen extends Screen {
         int gridX = this.left + 12;
         int gridY = this.top + 56;
         GadgetType[] types = GadgetType.values();
-        for (int i = 0; i < types.length; i++) {
+        int start = this.page * PAGE_SIZE;
+        int end = Math.min(types.length, start + PAGE_SIZE);
+        for (int i = start; i < end; i++) {
             GadgetType type = types[i];
-            int x = gridX + (i % COLUMNS) * CELL_WIDTH;
-            int y = gridY + (i / COLUMNS) * CELL_HEIGHT;
+            int slot = i - start;
+            int x = gridX + (slot % COLUMNS) * CELL_WIDTH;
+            int y = gridY + (slot / COLUMNS) * CELL_HEIGHT;
             boolean unlocked = PocketClientData.isUnlocked(type);
             boolean favorite = PocketClientData.isFavorite(type);
             boolean active = PocketClientData.isActive(type);
@@ -123,6 +137,17 @@ public class PocketScreen extends Screen {
                 Component.translatable("gui.futuregadgets.pocket.legend3"),
                 this.left + 10, this.top + 226, 0xFFFFD34D, false);
 
+        int pages = pages();
+        int arrowY = this.top + 10;
+        int leftArrowX = this.left + PANEL_WIDTH - 78;
+        int rightArrowX = this.left + PANEL_WIDTH - 32;
+        int arrowColor = pages > 1 ? 0xFFFFFFFF : 0xFF606070;
+        graphics.drawString(this.font, "<", leftArrowX, arrowY, arrowColor, false);
+        graphics.drawString(this.font, ">", rightArrowX, arrowY, arrowColor, false);
+        graphics.drawString(this.font,
+                Component.translatable("gui.futuregadgets.pocket.page", this.page + 1, pages),
+                leftArrowX + 14, arrowY, 0xFFB0B0C0, false);
+
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
@@ -135,6 +160,20 @@ public class PocketScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int pages = pages();
+        if (button == 0 && pages > 1) {
+            int arrowY = this.top + 10;
+            if (mouseX >= this.left + PANEL_WIDTH - 82 && mouseX <= this.left + PANEL_WIDTH - 68
+                    && mouseY >= arrowY - 2 && mouseY <= arrowY + 10) {
+                this.page = (this.page - 1 + pages) % pages;
+                return true;
+            }
+            if (mouseX >= this.left + PANEL_WIDTH - 36 && mouseX <= this.left + PANEL_WIDTH - 22
+                    && mouseY >= arrowY - 2 && mouseY <= arrowY + 10) {
+                this.page = (this.page + 1) % pages;
+                return true;
+            }
+        }
         int index = indexAt(mouseX, mouseY);
         if (index >= 0) {
             GadgetType type = GadgetType.values()[index];
@@ -156,9 +195,12 @@ public class PocketScreen extends Screen {
     private int indexAt(double mouseX, double mouseY) {
         int gridX = this.left + 12;
         int gridY = this.top + 56;
-        for (int i = 0; i < GadgetType.values().length; i++) {
-            int x = gridX + (i % COLUMNS) * CELL_WIDTH;
-            int y = gridY + (i / COLUMNS) * CELL_HEIGHT;
+        int start = this.page * PAGE_SIZE;
+        int end = Math.min(GadgetType.values().length, start + PAGE_SIZE);
+        for (int i = start; i < end; i++) {
+            int slot = i - start;
+            int x = gridX + (slot % COLUMNS) * CELL_WIDTH;
+            int y = gridY + (slot / COLUMNS) * CELL_HEIGHT;
             if (mouseX >= x && mouseX < x + 38 && mouseY >= y && mouseY < y + 34) {
                 return i;
             }
